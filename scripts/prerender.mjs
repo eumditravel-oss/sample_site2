@@ -131,7 +131,7 @@ try {
       html = html.replace(
         '<link rel="preload" as="font"',
         () =>
-          '<link rel="preload" as="image" fetchpriority="high" media="' +
+          '<link rel="preload" as="image" type="image/avif" fetchpriority="high" media="' +
           primary[1] +
           '" href="' +
           primary[2] +

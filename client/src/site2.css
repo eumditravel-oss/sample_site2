@@ -226,7 +226,7 @@ body::selection {
 }
 
 .s2-nav-item > a > span {
-  font: 800 11px/1 Montserrat, sans-serif;
+  font: 800 11px/1 "DS Heading", sans-serif;
   letter-spacing: .09em;
 }
 
@@ -374,7 +374,7 @@ body::selection {
 
 .s2-footer__cta p {
   color: var(--s2-rust);
-  font: 800 10px Montserrat, sans-serif;
+  font: 800 10px "DS Heading", sans-serif;
   letter-spacing: .2em;
 }
 
@@ -441,7 +441,7 @@ body::selection {
 .s2-footer__body > div > p {
   margin-top: 16px;
   color: rgba(255, 255, 255, .48);
-  font: 700 10px Montserrat, sans-serif;
+  font: 700 10px "DS Heading", sans-serif;
   letter-spacing: .12em;
 }
 
@@ -466,7 +466,7 @@ body::selection {
 
 .s2-footer__body dt {
   color: var(--s2-gold);
-  font: 800 10px/1.6 Montserrat, sans-serif;
+  font: 800 10px/1.6 "DS Heading", sans-serif;
   letter-spacing: .11em;
 }
 
@@ -518,7 +518,7 @@ body::selection {
 }
 
 .s2-footer__body > button span {
-  font: 800 9px Montserrat, sans-serif;
+  font: 800 9px "DS Heading", sans-serif;
 }
 
 .s2-footer__legal {
@@ -632,7 +632,7 @@ body::selection {
 
 .s2-home-hero__copy > p {
   color: var(--s2-gold-soft);
-  font: 800 11px Montserrat, sans-serif;
+  font: 800 11px "DS Heading", sans-serif;
   letter-spacing: .24em;
 }
 
@@ -688,7 +688,7 @@ body::selection {
   display: flex;
   align-items: center;
   gap: 13px;
-  font: 750 11px Montserrat, sans-serif;
+  font: 750 11px "DS Heading", sans-serif;
 }
 
 .s2-home-hero__controls button {
@@ -737,7 +737,7 @@ body::selection {
 }
 
 .s2-home-hero__scroll span {
-  font: 700 9px Montserrat, sans-serif;
+  font: 700 9px "DS Heading", sans-serif;
   letter-spacing: .18em;
 }
 
@@ -763,7 +763,7 @@ body::selection {
 
 .s2-system-home__intro p {
   color: var(--s2-rust);
-  font: 800 11px Montserrat, sans-serif;
+  font: 800 11px "DS Heading", sans-serif;
   letter-spacing: .2em;
 }
 
@@ -827,7 +827,7 @@ body::selection {
   padding: 4px 10px;
   background: var(--s2-paper);
   color: var(--s2-rust);
-  font: 800 10px Montserrat, sans-serif;
+  font: 800 10px "DS Heading", sans-serif;
   letter-spacing: .12em;
 }
 
@@ -835,7 +835,7 @@ body::selection {
   display: block;
   margin-top: 28px;
   color: #5f6373;
-  font: 700 10px Montserrat, sans-serif;
+  font: 700 10px "DS Heading", sans-serif;
   letter-spacing: .1em;
 }
 
@@ -873,7 +873,7 @@ body::selection {
 .s2-business-home__title p,
 .s2-news-home > div:first-child > p {
   color: var(--s2-rust);
-  font: 800 11px Montserrat, sans-serif;
+  font: 800 11px "DS Heading", sans-serif;
   letter-spacing: .19em;
 }
 
@@ -881,7 +881,7 @@ body::selection {
 .s2-business-home__title h2 {
   margin-top: 16px;
   color: var(--s2-ink);
-  font: 800 clamp(42px, 5vw, 72px)/1.04 Montserrat, sans-serif;
+  font: 800 clamp(42px, 5vw, 72px)/1.04 "DS Heading", sans-serif;
   letter-spacing: -.05em;
 }
 
@@ -958,7 +958,7 @@ body::selection {
   background: rgba(22, 25, 43, .88);
   border-left: 2px solid var(--s2-gold);
   color: #fff;
-  font: 700 10px Montserrat, sans-serif;
+  font: 700 10px "DS Heading", sans-serif;
   letter-spacing: .1em;
 }
 
@@ -977,7 +977,7 @@ body::selection {
 
 .s2-project-card > div p {
   color: var(--s2-rust);
-  font: 800 10px Montserrat, sans-serif;
+  font: 800 10px "DS Heading", sans-serif;
   letter-spacing: .11em;
 }
 
@@ -1018,7 +1018,7 @@ body::selection {
   gap: 13px;
   margin-top: 44px;
   color: var(--s2-muted);
-  font: 750 11px Montserrat, sans-serif;
+  font: 750 11px "DS Heading", sans-serif;
 }
 
 .s2-projects-home__controls button {
@@ -1118,7 +1118,7 @@ body::selection {
 
 .s2-business-home__grid > a > span {
   color: var(--s2-gold-soft);
-  font: 800 10px Montserrat, sans-serif;
+  font: 800 10px "DS Heading", sans-serif;
   letter-spacing: .16em;
 }
 
@@ -1129,7 +1129,7 @@ body::selection {
 
 .s2-business-home__grid h3 {
   margin-top: 18px;
-  font: 800 30px Montserrat, sans-serif;
+  font: 800 30px "DS Heading", sans-serif;
   letter-spacing: -.03em;
 }
 
@@ -1230,7 +1230,7 @@ body::selection {
 
 .s2-news-home__item time {
   color: var(--s2-muted);
-  font: 700 12px Montserrat, sans-serif;
+  font: 700 12px "DS Heading", sans-serif;
 }
 
 .s2-news-home__item h3 {
@@ -1266,7 +1266,7 @@ body::selection {
 
 .s2-transition-links > header p {
   color: var(--s2-rust);
-  font: 800 11px Montserrat, sans-serif;
+  font: 800 11px "DS Heading", sans-serif;
   letter-spacing: .2em;
 }
 
@@ -1325,7 +1325,7 @@ body::selection {
   align-items: center;
   gap: 6px;
   color: var(--s2-rust);
-  font: 800 10px Montserrat, sans-serif;
+  font: 800 10px "DS Heading", sans-serif;
   letter-spacing: .12em;
 }
 
@@ -1350,7 +1350,7 @@ body::selection {
   justify-content: space-between;
   margin-top: 28px;
   color: var(--s2-rust);
-  font: 800 11px Montserrat, sans-serif;
+  font: 800 11px "DS Heading", sans-serif;
   text-transform: uppercase;
   letter-spacing: .08em;
 }
@@ -1405,13 +1405,13 @@ body::selection {
   grid-row: 1 / 4;
   align-self: start;
   color: var(--s2-gold);
-  font: 700 44px Montserrat, sans-serif;
+  font: 700 44px "DS Heading", sans-serif;
   letter-spacing: -.05em;
 }
 
 .s2-page-hero__copy > p {
   color: var(--s2-gold-soft);
-  font: 800 11px Montserrat, sans-serif;
+  font: 800 11px "DS Heading", sans-serif;
   letter-spacing: .2em;
 }
 
@@ -1437,7 +1437,7 @@ body::selection {
   right: 4%;
   bottom: 38px;
   color: rgba(255, 255, 255, .34);
-  font: 800 10px/1.5 Montserrat, sans-serif;
+  font: 800 10px/1.5 "DS Heading", sans-serif;
   letter-spacing: .18em;
   text-align: right;
 }
@@ -1470,7 +1470,7 @@ body::selection {
 
 .s2-section-nav a span {
   color: #6c685e;
-  font: 800 10px Montserrat, sans-serif;
+  font: 800 10px "DS Heading", sans-serif;
 }
 
 .s2-section-nav a.is-active,
@@ -1502,7 +1502,7 @@ body::selection {
 .s2-corporate-profile header p,
 .s2-governance-section__head p {
   color: var(--s2-rust);
-  font: 800 11px Montserrat, sans-serif;
+  font: 800 11px "DS Heading", sans-serif;
   letter-spacing: .19em;
 }
 
@@ -1611,7 +1611,7 @@ body::selection {
 
 .s2-company-editorial span {
   color: var(--s2-gold-soft);
-  font: 800 11px Montserrat, sans-serif;
+  font: 800 11px "DS Heading", sans-serif;
   letter-spacing: .15em;
 }
 
@@ -1645,7 +1645,7 @@ body::selection {
 
 .s2-philosophy header p {
   color: var(--s2-rust);
-  font: 800 11px Montserrat, sans-serif;
+  font: 800 11px "DS Heading", sans-serif;
   letter-spacing: .16em;
 }
 
@@ -1675,12 +1675,12 @@ body::selection {
 
 .s2-philosophy span {
   color: var(--s2-rust);
-  font: 800 12px Montserrat, sans-serif;
+  font: 800 12px "DS Heading", sans-serif;
 }
 
 .s2-philosophy h3 {
   margin-top: 84px;
-  font: 800 21px Montserrat, sans-serif;
+  font: 800 21px "DS Heading", sans-serif;
 }
 
 .s2-philosophy p {
@@ -1743,7 +1743,7 @@ body::selection {
 
 .s2-governance-card span {
   color: var(--s2-rust);
-  font: 800 11px Montserrat, sans-serif;
+  font: 800 11px "DS Heading", sans-serif;
   letter-spacing: .12em;
 }
 
@@ -1839,7 +1839,7 @@ body::selection {
   bottom: 28px;
   left: 34px;
   color: #fff;
-  font: 700 72px Montserrat, sans-serif;
+  font: 700 72px "DS Heading", sans-serif;
   letter-spacing: -.07em;
 }
 
@@ -1850,7 +1850,7 @@ body::selection {
 
 .s2-business-landing > div > p {
   color: var(--s2-rust);
-  font: 800 11px Montserrat, sans-serif;
+  font: 800 11px "DS Heading", sans-serif;
   letter-spacing: .16em;
 }
 
@@ -2015,13 +2015,13 @@ body::selection {
   background: var(--s2-ink);
   border-left: 2px solid var(--s2-gold);
   color: #fff;
-  font: 700 10px Montserrat, sans-serif;
+  font: 700 10px "DS Heading", sans-serif;
   letter-spacing: .1em;
 }
 
 .s2-project-index__grid small {
   color: var(--s2-rust);
-  font: 800 11px Montserrat, sans-serif;
+  font: 800 11px "DS Heading", sans-serif;
 }
 
 .s2-project-index__grid h3 {
@@ -2056,7 +2056,7 @@ body::selection {
 
 .s2-project-index__grid dt {
   color: var(--s2-rust);
-  font: 800 10px/1.6 Montserrat, sans-serif;
+  font: 800 10px/1.6 "DS Heading", sans-serif;
 }
 
 .s2-project-index__grid dd {
@@ -2116,13 +2116,13 @@ body::selection {
 
 .s2-quality-page > div span {
   color: var(--s2-rust);
-  font: 800 12px Montserrat, sans-serif;
+  font: 800 12px "DS Heading", sans-serif;
 }
 
 .s2-quality-page > div p {
   margin-top: 76px;
   color: #5f6373;
-  font: 800 10px Montserrat, sans-serif;
+  font: 800 10px "DS Heading", sans-serif;
   letter-spacing: .13em;
 }
 
@@ -2158,7 +2158,7 @@ body::selection {
   align-items: center;
   gap: 8px;
   color: var(--s2-rust);
-  font: 800 11px Montserrat, sans-serif;
+  font: 800 11px "DS Heading", sans-serif;
   letter-spacing: .18em;
 }
 
@@ -2198,7 +2198,7 @@ body::selection {
 }
 
 .s2-safety-card > div span {
-  font: 800 11px Montserrat, sans-serif;
+  font: 800 11px "DS Heading", sans-serif;
   letter-spacing: .1em;
 }
 
@@ -2229,7 +2229,7 @@ body::selection {
 
 .s2-quality-principle p {
   color: var(--s2-gold-soft);
-  font: 800 11px Montserrat, sans-serif;
+  font: 800 11px "DS Heading", sans-serif;
   letter-spacing: .2em;
 }
 
@@ -2299,12 +2299,12 @@ body::selection {
 
 .s2-news-article__num {
   color: var(--s2-rust);
-  font: 800 12px Montserrat, sans-serif;
+  font: 800 12px "DS Heading", sans-serif;
 }
 
 .s2-news-article__meta time {
   color: var(--s2-muted);
-  font: 700 12px Montserrat, sans-serif;
+  font: 700 12px "DS Heading", sans-serif;
 }
 
 .s2-news-article h3 {
@@ -2646,7 +2646,7 @@ body::selection {
 
 .s2-contact-info dt {
   color: var(--s2-gold-soft);
-  font: 800 10px/1.6 Montserrat, sans-serif;
+  font: 800 10px/1.6 "DS Heading", sans-serif;
 }
 
 .s2-contact-info dd {
@@ -2664,7 +2664,7 @@ body::selection {
 
 .s2-legal-page > p:first-child {
   color: var(--s2-rust);
-  font: 800 11px Montserrat, "DS Text", "Malgun Gothic", sans-serif;
+  font: 800 11px "DS Heading", "DS Text", "Malgun Gothic", sans-serif;
   letter-spacing: .16em;
 }
 
@@ -2871,13 +2871,13 @@ body::selection {
 
 .s2-not-found > span {
   color: rgba(255, 255, 255, .08);
-  font: 800 clamp(140px, 22vw, 330px)/.7 Montserrat, sans-serif;
+  font: 800 clamp(140px, 22vw, 330px)/.7 "DS Heading", sans-serif;
 }
 
 .s2-not-found > p {
   margin-top: 40px;
   color: var(--s2-gold-soft);
-  font: 800 10px Montserrat, sans-serif;
+  font: 800 10px "DS Heading", sans-serif;
   letter-spacing: .2em;
 }
 
@@ -2956,7 +2956,7 @@ body::selection {
     flex: none;
     margin-top: 24px;
     color: var(--s2-gold-soft);
-    font: 800 9px Montserrat, sans-serif;
+    font: 800 9px "DS Heading", sans-serif;
     letter-spacing: .17em;
   }
   .s2-mobile-menu > nav {
@@ -2976,7 +2976,7 @@ body::selection {
   .s2-mobile-menu > nav > div > span {
     align-self: center;
     color: var(--s2-gold);
-    font: 800 10px Montserrat, sans-serif;
+    font: 800 10px "DS Heading", sans-serif;
   }
   .s2-mobile-menu > nav > div > a {
     min-width: 0;
@@ -2985,7 +2985,7 @@ body::selection {
     align-items: center;
     justify-content: space-between;
     color: #fff;
-    font: 750 24px Montserrat, sans-serif;
+    font: 750 24px "DS Heading", sans-serif;
   }
   .s2-mobile-menu > nav > div > a small {
     align-self: center;

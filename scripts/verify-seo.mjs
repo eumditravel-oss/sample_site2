@@ -30,7 +30,7 @@ const http = createHttpServer(async (req, res) => {
     }
     const body = await readFile(target);
     const ext = path.extname(target);
-    const types = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".webp":"image/webp", ".woff2":"font/woff2", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".xml": "application/xml", ".txt": "text/plain; charset=utf-8" };
+    const types = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".avif":"image/avif", ".webp":"image/webp", ".woff2":"font/woff2", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".xml": "application/xml", ".txt": "text/plain; charset=utf-8" };
     res.writeHead(200, { "Content-Type": types[ext] ?? "application/octet-stream" });
     res.end(body);
   } catch {

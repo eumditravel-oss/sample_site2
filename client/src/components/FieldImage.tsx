@@ -15,6 +15,7 @@ export function FieldImage({ src, alt, hero, sizes, loading, ...props }: PhotoPr
   if (!photo) throw new Error("Missing photo variant. Run scripts/media/encode.cjs for " + key);
   const variant = (size: number | "portrait") =>
     assetPath("images/" + key.replace(/\.jpg$/, "-" + size + ".webp"));
+  const avif = (size: number | "portrait") => variant(size).replace(/\.webp$/, ".avif");
   const image = (
     <img
       src={variant(800)}
@@ -31,10 +32,20 @@ export function FieldImage({ src, alt, hero, sizes, loading, ...props }: PhotoPr
   if (!hero) return image;
   return (
     <picture>
+      <source media="(max-width: 640px) and (orientation: portrait)" srcSet={avif("portrait")} type="image/avif" />
       <source
         media="(max-width: 640px) and (orientation: portrait)"
         srcSet={variant("portrait")}
         type="image/webp"
+      />
+      <source
+        media="(min-width: 801px)"
+        srcSet={photo.widths
+          .filter(w => w >= 1120)
+          .map(w => avif(w) + " " + w + "w")
+          .join(", ")}
+        sizes="100vw"
+        type="image/avif"
       />
       {image}
     </picture>

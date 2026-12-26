@@ -96,9 +96,12 @@ export function SiteHeader() {
 
   useEffect(() => {
     const update = () => setScrolled(window.scrollY > 28);
-    update();
+    const frame = window.requestAnimationFrame(update);
     window.addEventListener("scroll", update, { passive: true });
-    return () => window.removeEventListener("scroll", update);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", update);
+    };
   }, []);
 
   useEffect(() => {
@@ -341,9 +344,14 @@ export function SiteFooter() {
   );
 }
 
+// A full document already starts at the browser-selected scroll position.
+let hasMountedFrame = false;
+
 export function SiteFrame({ children }: { children: ReactNode }) {
   const [location] = useLocation();
   useEffect(() => {
+    const resetScroll = hasMountedFrame;
+    hasMountedFrame = true;
     const card = document.getElementById(window.location.hash.slice(1));
     if (card?.matches(".s2-project-index__grid article[id]")) {
       card.scrollIntoView({ behavior: "instant", block: "start" });
@@ -352,7 +360,7 @@ export function SiteFrame({ children }: { children: ReactNode }) {
     }
     if (window.location.hash && !sectionTargets[normalizeRoute(location)] && document.getElementById(window.location.hash.slice(1))) return;
     if (scrollToRouteSection(location)) return;
-    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    if (resetScroll) window.scrollTo({ top: 0, left: 0, behavior: "instant" });
   }, [location]);
   return (
     <div
@@ -474,20 +482,18 @@ export function LegalSubNav() {
 export function Reveal({ children, className = "" }: { children: ReactNode; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const element = ref.current;
-    if (!element) return;
-    if (!window.IntersectionObserver || window.matchMedia("(prefers-reduced-motion: reduce)").matches || element.getBoundingClientRect().top <= window.innerHeight) return;
-    element.classList.add("is-waiting");
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          element.classList.add("is-visible");
-          observer.disconnect();
-        }
-      },
-      { threshold: 0, rootMargin: "100px 0px" },
-    );
-    observer.observe(element);
+    const el = ref.current;
+    if (!el || !window.IntersectionObserver || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // Observe first, then animate only blocks that were initially below the viewport.
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        el.classList.add("is-visible");
+        observer.disconnect();
+      } else if (entry.boundingClientRect.top > 0) {
+        el.classList.add("is-waiting");
+      }
+    }, { rootMargin: "100px 0px" });
+    observer.observe(el);
     return () => observer.disconnect();
   }, []);
   return (

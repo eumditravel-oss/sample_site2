@@ -199,6 +199,10 @@ const favicon = fs.readFileSync(path.join(folder, "favicon.png"));
 assert.equal(favicon.readUInt32BE(16), 192);
 assert.equal(favicon.readUInt32BE(20), 192);
 assert.ok(exists(seoConfig.ogImage));
+assert.ok(
+  home.includes('as="image" type="image/avif" fetchpriority="high"') && home.includes('type="image/webp"'),
+  "Responsive AVIF preload and WebP fallback"
+);
 const budget = { js: 115000, css: 18000, html: 22000 };
 const compressed = { js: 0, css: 0, html: Math.max(...Array.from(pages.values(), doc => gzipSync(doc).length)) };
 for (const [, uri] of home.matchAll(/<(?:script|link) [^>]*(?:src|href)="([^"]+\.(?:js|css))"/g)) {
