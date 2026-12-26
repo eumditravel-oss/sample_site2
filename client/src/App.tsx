@@ -1,3 +1,4 @@
+import Reading from "@/pages/Reading";
 import { directoryUrl, useDirectoryLocation } from "@/lib/routing";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import { InquiryDraftProvider } from "@/context/InquiryDraft";
@@ -29,6 +30,9 @@ function Routes() {
       <Route path="/quality" component={Quality} />
       <Route path="/quality/safety" component={Quality} />
       <Route path="/news" component={News} />
+      <Route path="/news/early-design" component={Reading} />
+      <Route path="/news/drawing-records" component={Reading} />
+      <Route path="/news/webmail" component={Reading} />
       <Route path="/contact" component={Contact} />
       <Route path="/privacy" component={Privacy} />
       <Route path="/terms" component={Terms} />

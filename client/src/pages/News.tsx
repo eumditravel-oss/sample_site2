@@ -1,3 +1,4 @@
+import { Link } from "wouter";
 import { PageHero, Reveal, SiteFrame } from "@/components/SiteShell";
 import { corporateNews } from "@/data/news";
 import { company } from "@/config/company";
@@ -7,7 +8,7 @@ import { ChevronDown } from "lucide-react";
 
 export default function News() {
   usePageMeta("뉴스룸", "프로젝트 검토 자료와 문의 방법");
-  const [openId, setOpenId] = useArticleAnchor(corporateNews);
+  const [openId, setOpenId, ready] = useArticleAnchor(corporateNews);
 
   return (
     <SiteFrame>
@@ -39,7 +40,8 @@ export default function News() {
                   <h3>
                     <button
                       type="button"
-                      aria-expanded={isOpen}
+                      disabled={!ready}
+                      aria-expanded={ready ? isOpen : undefined}
                       aria-controls={`news-panel-${article.id}`}
                       onClick={() => setOpenId(isOpen ? "" : article.id)}
                     >
@@ -53,6 +55,9 @@ export default function News() {
                   {article.paragraphs.map((paragraph) => (
                     <p key={paragraph}>{paragraph}</p>
                   ))}
+                  <Link className="reading-link" href={"/news/" + article.slug} aria-label={article.title + " 본문과 확인 목록 보기"}>
+                    본문과 확인 목록 보기 <span aria-hidden="true">→</span>
+                  </Link>
                 </div>
               </Reveal>
             );

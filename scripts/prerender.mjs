@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile, readdir, unlink } from "node:fs/promises";
 import path from "node:path";
 import React from "react";
@@ -6,6 +7,8 @@ import { createServer } from "vite";
 
 const output = path.resolve("dist/public");
 const template = await readFile(path.join(output, "index.html"), "utf8");
+const recovery = (await readFile("scripts/recover-static.js", "utf8")).replaceAll("\r\n", "\n").trim();
+const recoveryHash = createHash("sha256").update(recovery).digest("base64");
 const server = await createServer({
   server: { middlewareMode: true, hmr: false, ws: false },
   appType: "custom",
@@ -139,7 +142,7 @@ try {
       );
     }
     const policy =
-      "default-src 'self'; base-uri 'none'; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'none'";
+      "default-src 'self'; base-uri 'none'; object-src 'none'; script-src 'self' 'sha256-" + recoveryHash + "'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'none'";
     html = html.replace(
       '<meta charset="UTF-8" />',
       () => '<meta charset="UTF-8" />\n    <meta http-equiv="Content-Security-Policy" content="' + policy + '" />'
@@ -157,6 +160,25 @@ try {
     );
     if (!html.includes('<div id="root"></div>'))
       throw new Error("Root placeholder is missing from the Vite build");
+    // Keep a working navigation path even when a stale cached page references a missing bundle.
+    const nav = body.match(/<noscript>(<nav [\s\S]*?<\/nav>)<\/noscript>/)?.[1];
+    const styles = template.match(/<noscript>([\s\S]*?)<\/noscript>/)?.[1];
+    if (!nav || !styles) throw new Error("Missing static navigation or styles");
+    const main = body.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1] ?? "";
+    const sections = Array.from(main.matchAll(/<noscript>([\s\S]*?)<\/noscript>/g),
+      match => '<template data-static-section>' + match[1] + "</template>");
+    const fallback = [
+      '<template id="static-menu">',
+      styles,
+      '<aside class="load-recovery" aria-label="연결 안내">',
+      '페이지를 모두 불러오지 못해 읽기 전용으로 표시합니다. 메뉴와 본문은 계속 이용할 수 있습니다. ',
+      '<button type="button">다시 불러오기</button></aside>',
+      nav,
+      "</template>",
+      ...sections,
+      "<script>" + recovery + "</script>",
+    ].join("");
+    html = html.replace("</body>", () => fallback + "</body>");
     return html.replace('<div id="root"></div>', () => '<div id="root">' + body + "</div>");
   }
 
@@ -189,7 +211,7 @@ try {
     "<language>ko</language>",
     '<atom:link href="' + escape(siteUrl + "rss.xml") + '" rel="self" type="application/rss+xml" />',
     ...corporateNews.map(post => {
-      const url = escape(siteUrl + "news/#" + post.id);
+      const url = escape(siteUrl + "news/" + post.slug + "/");
       return [
         "  <item>",
         "    <title>" + escape(post.title) + "</title>",

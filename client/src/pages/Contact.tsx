@@ -1,33 +1,30 @@
+import { DraftTools, useReturnToDraft } from "@/components/DraftTools";
 import { projectType } from "@/data/projects";
 import { prepareText, validateDraft, openDraft } from "@/lib/draft";
 import { PageHero, SiteFrame } from "@/components/SiteShell";
 import { company, businessDisplayName } from "@/config/company";
-import { useInquiryDraft, type InquiryDraft } from "@/context/InquiryDraft";
+import { initialDraft, useInquiryDraft, type InquiryDraft } from "@/context/InquiryDraft";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { ArrowUpRight, CheckCircle2, Copy, Mail } from "lucide-react";
-import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { Link } from "wouter";
 
 export default function Contact() {
   usePageMeta("프로젝트 문의", "토목·건축·외부시설 프로젝트 검토를 위한 사전 조건 정리 및 문의 안내 페이지");
   const [message, setMessage] = useState("");
+  const copyVersion = useRef(0);
   const [fallback, setFallback] = useState(false);
   const [formReady, setFormReady] = useState(false);
   const { draft, setDraft, scrollPosition } = useInquiryDraft();
 
   useEffect(() => setFormReady(true), []);
-  useEffect(() => {
-    const saved = scrollPosition.current;
-    scrollPosition.current = null;
-    const frame = saved === null ? null : window.requestAnimationFrame(() => window.scrollTo({ top: saved, behavior: "instant" }));
-    return () => {
-      if (frame !== null) window.cancelAnimationFrame(frame);
-    };
-  }, [scrollPosition]);
+
+  useReturnToDraft(scrollPosition);
 
   const updateText =
     (key: Exclude<keyof InquiryDraft, "agreement">) =>
     (event: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
+      ++copyVersion.current;
       setMessage("");
       setFallback(false);
       const value = event.currentTarget.value;
@@ -46,6 +43,7 @@ export default function Contact() {
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    ++copyVersion.current;
     if (!validateDraft(event.currentTarget)) return;
     if (!draft.agreement) { setMessage("이메일 초안 작성 전 안내를 확인해 주세요."); return; }
     const result = openDraft("[프로젝트 문의] " + draft.projectType, text);
@@ -58,11 +56,14 @@ export default function Contact() {
       setMessage("복사할 내용이 없습니다. 문의 항목을 하나 이상 입력해 주세요.");
       return;
     }
+    const version = ++copyVersion.current;
     try {
       await navigator.clipboard.writeText(text);
+      if (version !== copyVersion.current) return;
       setFallback(false);
       setMessage("입력한 내용을 클립보드에 복사했습니다. 받는 사람과 첨부 자료를 확인한 뒤 직접 보내세요.");
     } catch {
+      if (version !== copyVersion.current) return;
       setFallback(true);
       setMessage("클립보드 복사에 실패했습니다. 아래 초안을 선택해 직접 복사해 주세요.");
     }
@@ -199,15 +200,19 @@ export default function Contact() {
             <label htmlFor="details">상세 문의 내용 *</label>
             <textarea
               id="details"
+              aria-describedby="draft-count"
               name="details"
               rows={6}
-                  maxLength={4000}
+              maxLength={4000}
               placeholder="대지 면적·연면적, 주요 공사 범위, 도면 보유 여부 등 검토에 참고할 내용을 자유롭게 기재해 주세요."
               disabled={!formReady}
               required
               value={draft.details}
               onChange={updateText("details")}
             />
+            <span id="draft-count" className={draft.details.length >= 3800 ? "draft-count is-long" : "draft-count"}>
+              {draft.details.length.toLocaleString("ko-KR")} / 4,000자
+            </span>
           </div>
 
           <div className="s2-consent-box is-wide" aria-label="개인정보 수집 및 이용 동의 안내">
@@ -249,9 +254,10 @@ export default function Contact() {
                 [필수] 개인정보 처리 안내를 확인했습니다. 이메일 초안은 수신자 확인 후 직접 발송합니다.
               </label>
               <Link
+                id="draft-privacy"
                 href="/privacy"
-                onClick={() => {
-                  scrollPosition.current = window.scrollY;
+                onClick={(event) => {
+                  if (!event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) scrollPosition.current = window.scrollY;
                 }}
               >
                 개인정보 처리 안내 보기 <ArrowUpRight aria-hidden="true" />
@@ -273,6 +279,16 @@ export default function Contact() {
           <p className="s2-inquiry-form__copy-note">
             이메일 프로그램이 연결되지 않은 PC·모바일 환경에서는 [문의 내용 복사]를 눌러 웹메일 등에 바로 붙여넣으실 수 있습니다.
           </p>
+          <DraftTools
+            text={formReady ? text : ""}
+            hasData={formReady && Object.values(draft).some(Boolean)}
+            announce={note => { ++copyVersion.current; setMessage(note); }}
+            onClear={() => {
+              setDraft(initialDraft);
+              setFallback(false);
+              scrollPosition.current = null;
+            }}
+          />
           {message && (
             <output aria-live="polite">
               <Copy /> {message}

@@ -12,7 +12,7 @@ export type InquiryDraft = {
   agreement: boolean;
 };
 
-const initialDraft: InquiryDraft = { organization: "", manager: "", phone: "", projectType: "", region: "", timing: "", details: "", agreement: false };
+export const initialDraft: InquiryDraft = { organization: "", manager: "", phone: "", projectType: "", region: "", timing: "", details: "", agreement: false };
 const InquiryDraftContext = createContext<{ draft: InquiryDraft; setDraft: Dispatch<SetStateAction<InquiryDraft>>; scrollPosition: RefObject<number | null> } | null>(null);
 
 // This state lives only in the current React app; it is never persisted to storage.

@@ -1,4 +1,4 @@
-import { savePreference } from "./InspectorLoader";
+import { disableInspector } from "./InspectorLoader";
 import { seoConfig, seoForPath } from "@/config/seo";
 import { CheckCircle2, Copy, ExternalLink, SearchCheck, TriangleAlert, X } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -45,7 +45,9 @@ export function SeoInspector() {
         try {
           const parsed = JSON.parse(rawJson);
           const graph = Array.isArray(parsed?.["@graph"]) ? parsed["@graph"] : [parsed];
-          schemaTypes = graph.map((node: { "@type"?: string }) => String(node?.["@type"] ?? "")).filter(Boolean);
+          schemaTypes = graph.flatMap((node: { "@type"?: string; mainEntity?: { "@type"?: string } }) =>
+            [node["@type"], node.mainEntity?.["@type"]].filter((type): type is string => Boolean(type)),
+          );
         } catch {
           schemaTypes = [];
         }
@@ -59,10 +61,7 @@ export function SeoInspector() {
 
   const pageMeta = seoForPath(location);
   const closePanel = () => {
-    savePreference(false);
-    const url = new URL(window.location.href);
-    url.searchParams.delete("seo");
-    window.history.replaceState(window.history.state, "", url.toString());
+    disableInspector();
     setEnabled(false);
   };
 

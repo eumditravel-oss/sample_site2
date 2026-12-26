@@ -24,4 +24,25 @@
 .draft-fallback textarea { display:block; min-width:0; overflow-wrap:anywhere; }
 
 .seo-inspector button { min-height:44px; min-width:44px; }
+/* Keep the layout viewport from reserving a scrollbar behind the menu on rotation. */
+html:has(body > .s2-mobile-menu) { overflow:hidden; }
 body:has(#root[inert]) .seo-inspector { display:none; }
+
+.load-recovery { padding: 12px max(5%, 20px); font-size: 15px; line-height: 1.6; color: #15324c; background: #eaf3fa; word-break: keep-all; }
+.load-recovery button { display: inline-block; min-height: 44px; color: #0a4071; text-decoration: underline; font-weight: 700; padding-inline: 8px; }
+.load-recovery + nav { padding-block: 12px; gap: 0 20px; }
+.load-recovery + nav a { display: inline-flex; align-items: center; min-height: 44px; }
+.inspector-error { position:fixed; z-index:999; bottom:16px; right:16px; max-width:calc(100% - 32px); border-radius:10px; padding:10px 16px; display:flex; align-items:center; gap:12px; color:white; background:#192d47; font-size:15px; line-height:1.6; }
+.inspector-error button { flex:none; color:white; text-decoration:underline; min-width:44px; min-height:44px; }
+.s2-site .load-recovery { padding-top: 106px; }
+
+.draft-count { display:block; margin-top:6px; font-size:14px; line-height:1.5; color:#49596b; text-align:right; font-variant-numeric:tabular-nums; }
+.draft-count.is-long { color:#873715; font-weight:700; }
+form .draft-tools { grid-column:1/-1; width:100%; margin-top:16px; color:#374a61; font-size:15px; line-height:1.65; text-align:center; }
+form .draft-tools div { display:flex; justify-content:center; gap:4px 16px; flex-wrap:wrap; }
+form .draft-tools button { min-height:44px; padding:6px 8px; font-size:15px; color:#174a77; font-weight:700; text-decoration:underline; text-underline-offset:4px; }
+form .draft-tools button + button { color:#873715; }
+form .draft-tools button:disabled { color:#66717d; text-decoration:none; }
+form .draft-tools p { margin:6px 0; color:#49596b; font-size:14px; line-height:1.6; word-break:keep-all; }
+#draft-privacy { scroll-margin-block:130px; }
+.s2-news-article h3 button:disabled { color:inherit; opacity:1; text-align:left; cursor:default; }

@@ -1,3 +1,4 @@
+import { verifyRecovery } from "./verify-recovery.mjs";
 const formPath = "contact/",
   firstInput = "#organization",
   workSelect = "#projectType",
@@ -298,14 +299,17 @@ try {
   }
   await p.setViewportSize(mobile);
   await p.locator(menuOpen).click();
+  await p.locator(menu).waitFor();
   for (const size of [
     { width: 844, height: 390 },
     { width: 768, height: 1024 },
     { width: 344, height: 844 },
   ]) {
     await p.setViewportSize(size);
+    await waitFrames(p);
     const box = await p.locator(menu).boundingBox();
-    assert.ok(Math.abs(box.width - size.width) < 1 && Math.abs(box.height - size.height) < 1);
+    assert.ok(Math.abs(box.width - size.width) < 1 && Math.abs(box.height - size.height) < 1,
+      "Menu after rotation " + JSON.stringify({ size, box }));
     for (const key of ["Tab", "Shift+Tab"])
       for (let i = 0; i < 26; i++) {
         await p.keyboard.press(key);
@@ -505,6 +509,7 @@ try {
   await go(blocked);
   await checkMenu(blocked, "Storage blocked");
   await blocked.close();
+  await verifyRecovery({ browser, options, go, base, siteUrl, firstInput, formPath, newsPage, breakpoint, nextSlide });
   assert.deepEqual(errors, [], "Unexpected browser or network errors");
   console.log("PASS blocked session storage and zero browser errors");
 } finally {

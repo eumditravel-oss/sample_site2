@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -77,6 +78,10 @@ for (const route of routes) {
     "Missing static form safeguard"
   );
   assert.ok(html.includes("<main") && html.includes('id="main-content"'), route + " missing main");
+  const recovery = html.match(/<script>([\s\S]*?)<\/script>/)?.[1];
+  assert.ok(recovery && html.includes('<template id="static-menu">'), route + " static recovery");
+  const recoveryHash = createHash("sha256").update(recovery).digest("base64");
+  assert.ok(head.includes("script-src 'self' 'sha256-" + recoveryHash + "';"), route + " recovery policy");
   const headings = [...html.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/g)];
   assert.equal(headings.length, 1, route + " H1 count");
   assert.equal(headings[0][1].replace(/<[^>]*>|\s/g, ""), escape(expected.heading).replace(/\s/g, ""), route);
@@ -180,12 +185,17 @@ assert.ok(items.length);
 for (const item of items) {
   const link = new URL(item.match(/<link>([^<]+)<\/link>/)[1]);
   const guid = item.match(/<guid[^>]*>([^<]+)<\/guid>/)[1];
-  assert.ok(
-    !ids.has(guid) &&
-      link.hash &&
-      read(relativeToBuild(link.href) + "index.html").includes('id="' + link.hash.slice(1) + '"'),
-    link.href
-  );
+  const article = read(relativeToBuild(link.href) + "index.html");
+  const graph = JSON.parse(article.match(/<script id="seo-structured-data"[^>]*>([^<]+)<\/script>/)[1])["@graph"];
+  const page = graph.find(node => node["@type"] === "WebPage");
+  assert.ok(!ids.has(guid) && !link.hash && actual.includes(link.href), link.href);
+  assert.equal(page.url, link.href);
+  assert.equal(page.mainEntity?.["@type"], "Article");
+  assert.ok(item.includes("<title>" + escape(page.mainEntity.headline) + "</title>"));
+  const rendered = article.match(/<article class="reading"[^>]*>([\s\S]*?)<\/article>/)?.[1];
+  assert.ok(rendered, link.href);
+  for (const line of page.mainEntity.articleBody.split("\n")) assert.ok(rendered.includes(escape(line)), line);
+  assert.equal(graph.find(node => node["@type"] === "BreadcrumbList").itemListElement.length, 3);
   ids.add(guid);
 }
 assert.ok(read("robots.txt").includes("Sitemap: " + siteUrl + "sitemap.xml"));
@@ -198,6 +208,10 @@ assert.ok(
 const favicon = fs.readFileSync(path.join(folder, "favicon.png"));
 assert.equal(favicon.readUInt32BE(16), 192);
 assert.equal(favicon.readUInt32BE(20), 192);
+const smallIcon = fs.readFileSync(path.join(folder, "favicon-48.png"));
+assert.equal(smallIcon.readUInt32BE(16), 48);
+assert.equal(smallIcon.readUInt32BE(20), 48);
+assert.ok(home.includes('rel="apple-touch-icon"') && smallIcon.length < 6000);
 assert.ok(exists(seoConfig.ogImage));
 assert.ok(
   home.includes('as="image" type="image/avif" fetchpriority="high"') && home.includes('type="image/webp"'),

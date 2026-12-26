@@ -10,6 +10,11 @@ async function encode() {
     .readdirSync(dir)
     .filter(name => /^(field|seonjin)-\d+\.jpg$/.test(name))
     .sort();
+  // Keep the original 192 px icon for bookmarks. Small tabs can request a lighter version.
+  await sharp(path.join(dir, "favicon.png"))
+    .resize(48, 48)
+    .png({ compressionLevel: 9, adaptiveFiltering: true })
+    .toFile(path.join(dir, "favicon-48.png"));
   const manifest = {};
   for (const file of files) {
     const image = sharp(path.join(dir, file));

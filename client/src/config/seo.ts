@@ -1,3 +1,4 @@
+import { corporateNews } from "@/data/news";
 import { guides } from "@/data/guides";
 import { company } from "./company";
 
@@ -143,6 +144,17 @@ for (const guide of guides) {
   };
 }
 
+for (const post of corporateNews) {
+  seoPages["/news/" + post.slug] = {
+    title: post.title,
+    heading: post.title,
+    breadcrumb: post.title,
+    description: post.summary,
+    keywords: [post.category, post.checkTitle],
+    indexable: true,
+  };
+}
+
 export const seoAliases: Record<string, string> = {
   "/company/philosophy": "/company",
   "/quality/safety": "/quality",
@@ -221,6 +233,7 @@ export function structuredData(page: NonNullable<ReturnType<typeof seoForPath>>)
     inLanguage: "ko-KR",
     ...(approved && { publisher: { "@id": orgId } }),
   });
+  const post = corporateNews.find(item => "/news/" + item.slug === page.canonicalPath);
   const isHome = page.canonicalPath === "/";
   const guide = guides.find(item => "/business/" + item.slug === page.canonicalPath);
   graph.push({
@@ -232,10 +245,25 @@ export function structuredData(page: NonNullable<ReturnType<typeof seoForPath>>)
     inLanguage: "ko-KR",
     isPartOf: { "@id": siteId },
     ...(approved && { about: { "@id": orgId } }),
+    ...(post && {
+      mainEntity: {
+        "@type": "Article",
+        "@id": page.url + "#article",
+        mainEntityOfPage: { "@id": page.url + "#webpage" },
+        headline: post.title,
+        inLanguage: "ko-KR",
+        articleSection: post.category,
+        description: post.summary,
+        articleBody: [...post.paragraphs, post.checkTitle, ...post.checks].join("\n"),
+        ...(post.date && { datePublished: post.date }),
+        ...(approved && { author: { "@id": orgId } }),
+      },
+    }),
     ...(!isHome && { breadcrumb: { "@id": crumbId } }),
   });
   if (!isHome) {
     const trail = [{ name: "홈", item: siteUrl }];
+    if (post) trail.push({ name: "뉴스룸", item: siteUrl + "news/" });
     if (guide) trail.push({ name: "사업영역", item: siteUrl + "business/" });
     trail.push({ name: page.breadcrumb, item: page.url });
     graph.push({

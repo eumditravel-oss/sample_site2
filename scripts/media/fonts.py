@@ -1,7 +1,6 @@
 """Regenerate self-hosted OFL subsets using fonttools[woff] 4.69.1 and the adjacent npm packages."""
 import json
 import os
-import shutil
 from pathlib import Path
 
 from fontTools import subset
@@ -21,7 +20,9 @@ def face(package, source, dest, family, weight, subset_kr=False):
     folder = deps / package
     original = folder / "files" / (source + ".woff2")
     target = fonts / (dest + ".woff2")
-    shutil.copyfile(folder / "LICENSE", fonts / (package.split("/")[-1] + "-OFL.txt"))
+    license_text = (folder / "LICENSE").read_text(encoding="utf-8")
+    (fonts / (package.split("/")[-1] + "-OFL.txt")).write_text(
+        "\n".join(line.rstrip() for line in license_text.splitlines()) + "\n", encoding="utf-8", newline="\n")
     # Keep all printable ASCII. Extended characters use the platform fallback.
     font = TTFont(original, recalcTimestamp=False)
     opts = subset.Options()

@@ -93,6 +93,20 @@ export function SiteHeader() {
   const menuRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const isHome = location === "/";
+  const [openSection, setOpenSection] = useState<string | null>(null);
+  useEffect(() => {
+    if (!openSection) return;
+    const close = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      const panel = document.getElementById("s2-links-" + openSection);
+      if (panel?.contains(document.activeElement)) {
+        panel.parentElement?.querySelector("a")?.focus({ preventScroll: true });
+      }
+      setOpenSection(null);
+    };
+    window.addEventListener("keydown", close);
+    return () => window.removeEventListener("keydown", close);
+  }, [openSection]);
 
   useEffect(() => {
     const update = () => setScrolled(window.scrollY > 28);
@@ -106,12 +120,14 @@ export function SiteHeader() {
 
   useEffect(() => {
     setMobileOpen(false);
+    setOpenSection(null);
   }, [location]);
 
   useEffect(() => {
     const desktop = window.matchMedia("(min-width: 1101px)");
     const closeOnDesktop = () => {
       if (desktop.matches) setMobileOpen(false);
+      else setOpenSection(null);
     };
     desktop.addEventListener("change", closeOnDesktop);
     return () => desktop.removeEventListener("change", closeOnDesktop);
@@ -167,9 +183,29 @@ export function SiteHeader() {
           <BrandMark inverse={inverse} />
           <nav className="s2-desktop-nav" aria-label="주요 메뉴">
             {navigation.map((item) => (
-              <div className="s2-nav-item" key={item.label}>
+              <div
+                className={openSection === item.label ? "s2-nav-item is-open" : "s2-nav-item"}
+                key={item.label}
+                onMouseEnter={() => setOpenSection(item.label)}
+                onMouseLeave={(event) => {
+                  if (!event.currentTarget.querySelector(".s2-nav-item__panel")?.contains(document.activeElement))
+                    setOpenSection(null);
+                }}
+                onFocus={() => setOpenSection(item.label)}
+                onBlur={(event) => {
+                  if (!event.currentTarget.contains(event.relatedTarget)) setOpenSection(null);
+                }}
+              >
                 <Link
                   href={item.href}
+                  aria-controls={"s2-links-" + item.label}
+                  aria-expanded={openSection === item.label}
+                  onKeyDown={(event) => {
+                    if (event.key !== "ArrowDown") return;
+                    event.preventDefault();
+                    setOpenSection(item.label);
+                    requestAnimationFrame(() => document.getElementById("s2-links-" + item.label)?.querySelector("a")?.focus());
+                  }}
                   className={active(item.href) ? "is-active" : ""}
                   aria-current={normalizeRoute(location) === item.href ? "page" : active(item.href) ? "location" : undefined}
                 >
@@ -177,7 +213,7 @@ export function SiteHeader() {
                   <small>{item.title}</small>
                   <ChevronDown size={13} aria-hidden="true" />
                 </Link>
-                <div className="s2-nav-item__panel">
+                <div className="s2-nav-item__panel" id={"s2-links-" + item.label} inert={openSection !== item.label}>
                   {item.links.map((link) => (
                     <Link key={link.href} href={link.href} aria-current={normalizeRoute(location) === normalizeRoute(link.href) ? "page" : undefined}>
                       {link.label}
@@ -321,7 +357,10 @@ export function SiteFooter() {
           <Link href="/contact">프로젝트 문의</Link>
         </nav>
 
-        <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" })} aria-label="TOP · 맨 위로 이동">
+        <button type="button" onClick={() => {
+              document.querySelector<HTMLAnchorElement>("header .s2-brand")?.focus({ preventScroll: true });
+              window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+            }} aria-label="TOP · 맨 위로 이동">
           <ArrowUp />
           <span>TOP</span>
         </button>
@@ -360,7 +399,10 @@ export function SiteFrame({ children }: { children: ReactNode }) {
     }
     if (window.location.hash && !sectionTargets[normalizeRoute(location)] && document.getElementById(window.location.hash.slice(1))) return;
     if (scrollToRouteSection(location)) return;
-    if (resetScroll) window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    if (resetScroll) {
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+      document.getElementById("main-content")?.focus({ preventScroll: true });
+    }
   }, [location]);
   return (
     <div

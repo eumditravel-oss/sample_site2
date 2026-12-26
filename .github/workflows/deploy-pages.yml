@@ -39,6 +39,12 @@ jobs:
         run: pnpm build
       - name: Verify static pages, feeds, links and transfer budgets
         run: pnpm seo:audit
+      - name: Check browser navigation, drafts and degraded connections
+        timeout-minutes: 8
+        run: |
+          export CHROME_BIN="$(command -v google-chrome)"
+          test -x "$CHROME_BIN"
+          node scripts/verify-site.mjs --quick
       - name: Configure Pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - name: Upload artifact

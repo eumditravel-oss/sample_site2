@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
 
 export function useArticleAnchor(posts: ReadonlyArray<{ id: string }>) {
+  const [ready, setReady] = useState(false);
   const [openId, setOpenId] = useState(posts[0]?.id ?? "");
   useEffect(() => {
+    setReady(true);
     let frame = 0;
     function follow() {
       const id = window.location.hash.slice(1);
@@ -33,5 +35,5 @@ export function useArticleAnchor(posts: ReadonlyArray<{ id: string }>) {
     url.hash = id;
     window.history.replaceState(window.history.state, "", url);
   }
-  return [openId, toggle] as const;
+  return [openId, toggle, ready] as const;
 }

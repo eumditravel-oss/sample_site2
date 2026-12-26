@@ -1,6 +1,6 @@
 import { assetPath } from "@/lib/assets";
 import imageSizes from "@/lib/image-sizes.json";
-import { useEffect, useState, type ImgHTMLAttributes } from "react";
+import { useEffect, useRef, useState, type ImgHTMLAttributes } from "react";
 
 type PhotoProps = Omit<ImgHTMLAttributes<HTMLImageElement>, "srcSet" | "src"> & {
   src: string;
@@ -16,12 +16,31 @@ export function FieldImage({ src, alt, hero, sizes, loading, ...props }: PhotoPr
   const variant = (size: number | "portrait") =>
     assetPath("images/" + key.replace(/\.jpg$/, "-" + size + ".webp"));
   const avif = (size: number | "portrait") => variant(size).replace(/\.webp$/, ".avif");
+  const ref = useRef<HTMLImageElement>(null);
+  const [failure, setFailure] = useState<{ src: string; webp?: number }>();
+  const retry = failure?.src === src ? failure : undefined;
+  const recover = (node: HTMLImageElement) => {
+    if (!node.currentSrc || !node.complete || node.naturalWidth || retry?.webp) return;
+    if (node.currentSrc.endsWith(".avif")) {
+      if (!retry) setFailure({ src });
+    } else {
+      // An HTTP failure does not trigger the browser's picture format fallback.
+      setFailure({ src, webp: node.currentSrc.endsWith("-480.webp") ? 800 : 480 });
+    }
+  };
+  useEffect(() => {
+    // The first image may already have failed before React hydrated.
+    if (ref.current) recover(ref.current);
+  }, [src, retry]);
   const image = (
     <img
-      src={variant(800)}
+      ref={ref}
+      key={retry?.webp}
+      onError={(event) => recover(event.currentTarget)}
+      src={variant(retry?.webp ?? 800)}
       width={photo.width}
       height={photo.height}
-      srcSet={photo.widths.map(w => variant(w) + " " + w + "w").join(", ")}
+      srcSet={retry?.webp ? undefined : photo.widths.map(w => variant(w) + " " + w + "w").join(", ")}
       sizes={sizes ?? (hero ? "100vw" : "(max-width: 760px) 94vw, (max-width: 1100px) 60vw, 480px")}
       loading={loading ?? (hero ? "eager" : "lazy")}
       decoding="async"
@@ -29,16 +48,16 @@ export function FieldImage({ src, alt, hero, sizes, loading, ...props }: PhotoPr
       {...props}
     />
   );
-  if (!hero) return image;
+  if (!hero || retry?.webp) return image;
   return (
-    <picture>
-      <source media="(max-width: 640px) and (orientation: portrait)" srcSet={avif("portrait")} type="image/avif" />
+    <picture key={retry ? "webp" : "auto"}>
+      {!retry && <source media="(max-width: 640px) and (orientation: portrait)" srcSet={avif("portrait")} type="image/avif" />}
       <source
         media="(max-width: 640px) and (orientation: portrait)"
         srcSet={variant("portrait")}
         type="image/webp"
       />
-      <source
+      {!retry && <source
         media="(min-width: 801px)"
         srcSet={photo.widths
           .filter(w => w >= 1120)
@@ -46,7 +65,7 @@ export function FieldImage({ src, alt, hero, sizes, loading, ...props }: PhotoPr
           .join(", ")}
         sizes="100vw"
         type="image/avif"
-      />
+      />}
       {image}
     </picture>
   );

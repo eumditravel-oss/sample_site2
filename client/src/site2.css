@@ -24,25 +24,7 @@ html {
   scrollbar-width: auto;
 }
 
-html::-webkit-scrollbar {
-  width: 18px;
-}
-
-html::-webkit-scrollbar-track {
-  background: var(--s2-paper);
-  border-left: 1px solid var(--s2-line);
-}
-
-html::-webkit-scrollbar-thumb {
-  background: var(--s2-rust);
-  border: 4px solid var(--s2-paper);
-  border-radius: 999px;
-}
-
-html::-webkit-scrollbar-thumb:hover {
-  background: var(--s2-gold);
-}
-
+/* Use the native scrollbar width. A custom width changes WebKit breakpoints when the menu locks scrolling. */
 body {
   background: var(--s2-paper);
   color: var(--s2-ink);
@@ -250,12 +232,15 @@ body::selection {
   transform: scaleX(1);
 }
 
-.s2-nav-item:hover > a > svg,
-.s2-nav-item:focus-within > a > svg {
+.s2-nav-item.is-open > a > svg {
   transform: rotate(180deg);
 }
 
 .s2-nav-item__panel {
+  max-height: calc(100vh - 100px);
+  max-height: calc(100dvh - 100px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   position: absolute;
   top: calc(100% - 1px);
   left: 20px;
@@ -267,11 +252,12 @@ body::selection {
   opacity: 0;
   visibility: hidden;
   transform: translateY(10px);
-  transition: opacity var(--motion-fast), transform var(--motion-base) var(--ease-out), visibility var(--motion-fast);
+  transition: opacity var(--motion-fast), transform var(--motion-base) var(--ease-out);
 }
 
-.s2-nav-item:hover .s2-nav-item__panel,
-.s2-nav-item:focus-within .s2-nav-item__panel {
+.s2-nav-item:last-child .s2-nav-item__panel { right: 0; left: auto; }
+
+.s2-nav-item.is-open .s2-nav-item__panel {
   opacity: 1;
   visibility: visible;
   transform: translateY(0);
@@ -2925,6 +2911,8 @@ body::selection {
   }
   .s2-mobile-menu {
     position: fixed;
+    width: 100vw;
+    width: 100dvw;
     inset: 0;
     z-index: 110;
     box-sizing: border-box;
@@ -3495,7 +3483,7 @@ body::selection {
     animation-duration: .01ms !important;
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
-    transition-duration: .01ms !important;
+    transition: none !important;
   }
   .s2-home-hero__media img {
     transform: none !important;

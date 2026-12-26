@@ -14,7 +14,7 @@ export function validateDraft(form: HTMLFormElement) {
     if (!field.value.trim()) error = "공백을 제외한 내용을 입력해 주세요.";
     if (
       field.type === "tel" &&
-      (!/^[+\d() .-]+$/.test(field.value) || !/^\d{7,15}$/.test(field.value.replace(/\D/g, "")))
+      (!/^\+?[\d() .-]+$/.test(field.value.trim()) || !/^\d{7,15}$/.test(field.value.replace(/\D/g, "")))
     ) {
       error = "회신받을 전화번호를 확인해 주세요. 지역번호를 포함해 숫자 7~15자리를 입력할 수 있습니다.";
     }

@@ -4,7 +4,9 @@ import "./index.css";
 import "./site2.css";
 
 import "./guides.css";
+import "./reading.css";
 
 const root = document.getElementById("root")!;
 if (root.hasChildNodes()) hydrateRoot(root, <App />);
 else createRoot(root).render(<App />);
+document.documentElement.dataset.siteReady = "true";

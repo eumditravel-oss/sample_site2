@@ -2,7 +2,31 @@ import { lazy, Suspense, useEffect, useState } from "react";
 import { useLocation } from "wouter";
 
 const key = "agy-seo-inspector-s2";
-const Panel = lazy(() => import("./SeoInspector").then(module => ({ default: module.SeoInspector })));
+
+export function disableInspector() {
+  savePreference(false);
+  const url = new URL(window.location.href);
+  if (!url.searchParams.has("seo")) return;
+  url.searchParams.delete("seo");
+  window.history.replaceState(window.history.state, "", url.toString());
+}
+
+function InspectorUnavailable() {
+  useEffect(disableInspector, []);
+  const [dismissed, setDismissed] = useState(false);
+  return dismissed ? null : (
+    <div className="inspector-error" role="status">
+      검색 진단 도구를 불러오지 못했습니다. 사이트는 계속 이용할 수 있습니다.
+      <button type="button" onClick={() => setDismissed(true)}>닫기</button>
+    </div>
+  );
+}
+
+const Panel = lazy(() =>
+  import("./SeoInspector")
+    .then(({ SeoInspector }) => ({ default: SeoInspector }))
+    .catch(() => ({ default: InspectorUnavailable }))
+);
 
 export function savePreference(on: boolean) {
   try {
