@@ -1,5 +1,7 @@
+import { projectType } from "@/data/projects";
+import { prepareText, validateDraft, openDraft } from "@/lib/draft";
 import { PageHero, SiteFrame } from "@/components/SiteShell";
-import { company } from "@/config/company";
+import { company, businessDisplayName } from "@/config/company";
 import { useInquiryDraft, type InquiryDraft } from "@/context/InquiryDraft";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { ArrowUpRight, CheckCircle2, Copy, Mail } from "lucide-react";
@@ -9,6 +11,7 @@ import { Link } from "wouter";
 export default function Contact() {
   usePageMeta("프로젝트 문의", "토목·건축·외부시설 프로젝트 검토를 위한 사전 조건 정리 및 문의 안내 페이지");
   const [message, setMessage] = useState("");
+  const [fallback, setFallback] = useState(false);
   const [formReady, setFormReady] = useState(false);
   const { draft, setDraft, scrollPosition } = useInquiryDraft();
 
@@ -25,55 +28,43 @@ export default function Contact() {
   const updateText =
     (key: Exclude<keyof InquiryDraft, "agreement">) =>
     (event: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
+      setMessage("");
+      setFallback(false);
       const value = event.currentTarget.value;
       setDraft((previous) => ({ ...previous, [key]: value }));
     };
 
+  const text = prepareText("프로젝트 문의", [
+    ["회사명", draft.organization],
+    ["담당자", draft.manager],
+    ["연락처", draft.phone],
+    ["프로젝트 부문", draft.projectType],
+    ["현장 지역", draft.region],
+    ["예상 시기", draft.timing],
+    ["문의 내용", draft.details],
+  ]);
+
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const data = new FormData(event.currentTarget);
-    const subject = `[프로젝트 문의] ${String(data.get("projectType") ?? "일반 문의")} - ${String(data.get("organization") ?? "")}`;
-    const body = [
-      `[${company.name} 온라인 프로젝트 문의]`,
-      `회사/기관명: ${data.get("organization")}`,
-      `담당자 성명: ${data.get("manager")}`,
-      `연락처: ${data.get("phone")}`,
-      `프로젝트 부문: ${data.get("projectType")}`,
-      `현장 지역(대지 위치): ${data.get("region")}`,
-      `희망 착공/검토 시기: ${data.get("timing")}`,
-      "",
-      "[상세 문의 및 검토 요청 사항]",
-      String(data.get("details") ?? ""),
-      "",
-      "※ 설계도면·현장사진·개요서 등 참고 자료는 이메일에 첨부해 주시면 더욱 정확한 검토가 가능합니다.",
-    ].join("\n");
-
-    const recipient = company.email ? "" : "현재 공식 수신 이메일이 등록 준비 중이므로 이메일 창에서 받는 사람 주소를 직접 지정해 주세요. ";
-    setMessage(`${recipient}이메일 프로그램이 열렸는지 확인하시고 검토 후 직접 발송해 주세요. 입력 내용은 이 화면에 유지됩니다.`);
-    window.location.href = `mailto:${company.email ?? ""}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    if (!validateDraft(event.currentTarget)) return;
+    if (!draft.agreement) { setMessage("이메일 초안 작성 전 안내를 확인해 주세요."); return; }
+    const result = openDraft("[프로젝트 문의] " + draft.projectType, text);
+    setFallback(result.fallback);
+    setMessage(result.note);
   };
 
   const copyDraft = async () => {
-    const fields: Array<[string, string]> = [
-      ["회사/기관명", draft.organization],
-      ["담당자", draft.manager],
-      ["연락처", draft.phone],
-      ["프로젝트 부문", draft.projectType],
-      ["현장 지역", draft.region],
-      ["예상 시기", draft.timing],
-      ["문의 내용", draft.details],
-    ];
-    const lines = fields.filter(([, value]) => value.trim()).map(([label, value]) => `${label}: ${value.trim()}`);
-    if (!lines.length) {
+    if (!text) {
       setMessage("복사할 내용이 없습니다. 문의 항목을 하나 이상 입력해 주세요.");
       return;
     }
     try {
-      if (!navigator.clipboard?.writeText) throw new Error("Clipboard unavailable");
-      await navigator.clipboard.writeText(`[${company.name} 프로젝트 문의]\n${lines.join("\n")}`);
-      setMessage("입력한 문의 내용을 클립보드에 복사했습니다. 사내 메일이나 메신저에 붙여넣어 전달하실 수 있습니다.");
+      await navigator.clipboard.writeText(text);
+      setFallback(false);
+      setMessage("입력한 내용을 클립보드에 복사했습니다. 받는 사람과 첨부 자료를 확인한 뒤 직접 보내세요.");
     } catch {
-      setMessage("클립보드 복사에 실패했습니다. 입력 내용은 화면에 그대로 유지되어 있습니다.");
+      setFallback(true);
+      setMessage("클립보드 복사에 실패했습니다. 아래 초안을 선택해 직접 복사해 주세요.");
     }
   };
 
@@ -92,10 +83,10 @@ export default function Contact() {
           <h2>
             프로젝트 검토에 필요한
             <br />
-            기초 정보를 남겨 주세요.
+            기초 정보를 정리하세요.
           </h2>
           <span>
-            본 양식에 입력하신 정보는 웹사이트 서버나 브라우저 저장소에 저장되지 않으며, 새로고침하거나 창을 닫으면 즉시 소멸됩니다. 제출 시 이용자 기기의 이메일 프로그램으로 문의 초안이 생성됩니다.
+            이 화면은 프로젝트 문의를 위한 이메일 초안을 만듭니다. 자동 접수되지 않으므로 수신처를 확인하고 이메일 앱에서 직접 보내세요. 새로고침하면 입력 내용은 사라집니다.
           </span>
 
           <div className="s2-contact-prep">
@@ -121,6 +112,7 @@ export default function Contact() {
         </noscript>
 
         <form className="s2-inquiry-form" onSubmit={submit}>
+            {!company.email && <p className="draft-status">수신 이메일 확인 중 · 실제 개인정보 입력은 수신처가 확인된 뒤에 해 주세요.</p>}
           <div>
             <label htmlFor="organization">회사 / 기관명 *</label>
             <input
@@ -153,6 +145,7 @@ export default function Contact() {
               id="phone"
               name="phone"
               type="tel"
+              maxLength={25}
               autoComplete="tel"
               placeholder="전화번호 또는 휴대전화"
               disabled={!formReady}
@@ -174,9 +167,7 @@ export default function Contact() {
               <option value="" disabled>
                 부문 선택
               </option>
-              <option value="토목사업 (도로·교량·부지조성·관로)">토목사업 (도로·교량·부지조성·관로)</option>
-              <option value="건축사업 (업무·산업·근린·리모델링)">건축사업 (업무·산업·근린·리모델링)</option>
-              <option value="외부인프라 (단지포장·외구·구조물보강)">외부인프라 (단지포장·외구·구조물보강)</option>
+              {Object.values(projectType).map(value => <option key={value} value={value}>{value}</option>)}
               <option value="토목·건축 통합 도급 협의">토목·건축 통합 도급 협의</option>
             </select>
           </div>
@@ -210,6 +201,7 @@ export default function Contact() {
               id="details"
               name="details"
               rows={6}
+                  maxLength={4000}
               placeholder="대지 면적·연면적, 주요 공사 범위, 도면 보유 여부 등 검토에 참고할 내용을 자유롭게 기재해 주세요."
               disabled={!formReady}
               required
@@ -219,7 +211,7 @@ export default function Contact() {
           </div>
 
           <div className="s2-consent-box is-wide" aria-label="개인정보 수집 및 이용 동의 안내">
-            <strong>개인정보 수집·이용 안내 (개인정보 보호법 제15조 제2항 고지)</strong>
+            <strong>문의 작성과 개인정보 처리 안내</strong>
             <dl>
               <div>
                 <dt>1. 수집·이용 목적</dt>
@@ -231,11 +223,11 @@ export default function Contact() {
               </div>
               <div>
                 <dt>3. 보유·이용 기간</dt>
-                <dd>웹사이트 서버 미저장 / 이메일 발송 시 문의 처리 완료 후 지체 없이 파기 (법령 보존기간 예외)</dd>
+                <dd>양식은 사이트 서버에 저장되지 않습니다. {company.retentionNotice ?? "이메일 수신처의 보관·삭제 기준은 확인 중입니다."}</dd>
               </div>
               <div>
-                <dt>4. 동의 거부 권리</dt>
-                <dd>귀하는 개인정보 수집·이용에 대한 동의를 거부할 권리가 있으며, 미동의 시 온라인 문의 초안 생성이 제한됩니다.</dd>
+                <dt>4. 선택 안내</dt>
+                <dd>안내를 확인하지 않으면 이메일 초안이 열리지 않습니다. 작성한 내용은 직접 복사할 수 있습니다.</dd>
               </div>
             </dl>
           </div>
@@ -254,7 +246,7 @@ export default function Contact() {
             />
             <div>
               <label htmlFor="inquiry-agreement">
-                [필수] 위 개인정보 수집·이용 고지 내용을 확인하였으며 이에 동의합니다. (입력 정보는 서버에 저장되지 않고 이메일 초안으로만 전달됩니다.)
+                [필수] 개인정보 처리 안내를 확인했습니다. 이메일 초안은 수신자 확인 후 직접 발송합니다.
               </label>
               <Link
                 href="/privacy"
@@ -262,30 +254,34 @@ export default function Contact() {
                   scrollPosition.current = window.scrollY;
                 }}
               >
-                개인정보처리방침 전문 보기 <ArrowUpRight aria-hidden="true" />
+                개인정보 처리 안내 보기 <ArrowUpRight aria-hidden="true" />
               </Link>
             </div>
           </div>
 
           {!company.email && (
             <p className="s2-inquiry-form__notice">
-              <Mail /> 현재 공식 대표 이메일이 등록 준비 중입니다. 이메일 작성 창이 열리면 수신자 주소를 직접 입력하거나 아래 [문의 내용 복사] 기능을 이용해 주세요.
+              <Mail /> 메일 앱이 열리면 확인된 수신 주소를 직접 입력해 주세요.
             </p>
           )}
           <button type="submit" disabled={!formReady}>
             이메일 문의 초안 열기 <ArrowUpRight />
           </button>
           <button className="s2-inquiry-form__copy" type="button" onClick={copyDraft} disabled={!formReady}>
-            문의 내용 클립보드 복사 <Copy />
+            문의 내용 복사 <Copy />
           </button>
           <p className="s2-inquiry-form__copy-note">
-            이메일 프로그램이 연결되지 않은 PC·모바일 환경에서는 [문의 내용 클립보드 복사]를 눌러 웹메일 등에 바로 붙여넣으실 수 있습니다.
+            이메일 프로그램이 연결되지 않은 PC·모바일 환경에서는 [문의 내용 복사]를 눌러 웹메일 등에 바로 붙여넣으실 수 있습니다.
           </p>
           {message && (
             <output aria-live="polite">
               <Copy /> {message}
             </output>
           )}
+            {fallback && <div className="draft-fallback is-wide">
+              <label htmlFor="draft-text">복사용 문의 초안</label>
+              <textarea readOnly id="draft-text" value={text} rows={8} onFocus={event => event.currentTarget.select()} />
+            </div>}
         </form>
       </section>
 
@@ -297,15 +293,15 @@ export default function Contact() {
         <dl>
           <div>
             <dt>COMPANY</dt>
-            <dd>{company.legalName} ({company.name})</dd>
+            <dd>{businessDisplayName}</dd>
           </div>
           <div>
             <dt>PHONE</dt>
-            <dd>{company.phone ?? "대표 전화번호 확인 후 고시 예정"}</dd>
+            <dd>{company.phone ? <a href={"tel:" + company.phone.replace(/[^+\d]/g, "")}>{company.phone}</a> : "전화번호 확인 중"}</dd>
           </div>
           <div>
             <dt>E-MAIL</dt>
-            <dd>{company.email ?? "공식 수신 이메일 확인 후 고시 예정"}</dd>
+            <dd>{company.email ? <a href={"mailto:" + company.email}>{company.email}</a> : "이메일 확인 중"}</dd>
           </div>
           <div>
             <dt>OFFICE</dt>
@@ -314,6 +310,10 @@ export default function Contact() {
           <div>
             <dt>HOURS</dt>
             <dd>{company.hours}</dd>
+          </div>
+          <div>
+            <dt>AREA</dt>
+            <dd>{company.serviceRegion}</dd>
           </div>
         </dl>
       </section>

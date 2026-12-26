@@ -6,8 +6,9 @@ import { chromium } from "playwright-core";
 import { createServer as createViteServer } from "vite";
 
 // Run after a GitHub Pages build (GITHUB_ACTIONS=true). CHROME_BIN is optional.
-const vite = await createViteServer({ server: { middlewareMode: true }, appType: "custom", mode: "production" });
+const vite = await createViteServer({ server: { middlewareMode: true, hmr: false, ws: false }, appType: "custom", mode: "production" });
 const { seoPages, seoAliases, seoForPath, indexableRoutes, siteUrl } = await vite.ssrLoadModule("/src/config/seo.ts");
+const { company } = await vite.ssrLoadModule("/src/config/company.ts");
 await vite.close();
 const routes = [...Object.keys(seoPages), ...Object.keys(seoAliases)];
 const source = await readFile("client/src/App.tsx", "utf8");
@@ -29,7 +30,7 @@ const http = createHttpServer(async (req, res) => {
     }
     const body = await readFile(target);
     const ext = path.extname(target);
-    const types = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".xml": "application/xml", ".txt": "text/plain; charset=utf-8" };
+    const types = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".webp":"image/webp", ".woff2":"font/woff2", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".xml": "application/xml", ".txt": "text/plain; charset=utf-8" };
     res.writeHead(200, { "Content-Type": types[ext] ?? "application/octet-stream" });
     res.end(body);
   } catch {
@@ -62,8 +63,8 @@ try {
     assert.ok(json, `${route} has JSON-LD`);
     const graph = JSON.parse(json)["@graph"];
     assert.equal(graph.find(item => item["@type"] === "WebPage")?.url, seo.url, `${route} structured data agrees with canonical`);
-    assert.ok(graph.find(item => item["@type"] === "GeneralContractor"), `${route} structured data includes GeneralContractor`);
-    assert.ok(graph.find(item => item["@type"] === "BreadcrumbList"), `${route} structured data includes BreadcrumbList`);
+    assert.equal(graph.some(item => item["@type"] === "GeneralContractor"), Boolean(company.identityVerified && company.address));
+    assert.equal(graph.some(item => item["@type"] === "BreadcrumbList"), seo.canonicalPath !== "/");
   }
 
   const sitemap = await (await fetch(`${base}sitemap.xml`)).text();
@@ -109,7 +110,7 @@ try {
   browser = await chromium.launch({ executablePath: process.env.CHROME_BIN ?? "C:/Program Files/Google/Chrome/Application/chrome.exe", headless: true });
   const noScript = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
   const staticPage = await noScript.newPage();
-  const staticResponse = await staticPage.goto(`${base}company/`, { waitUntil: "domcontentloaded" });
+  const staticResponse = await staticPage.goto(`${base}company/`, { waitUntil: "load" });
   assert.equal(staticResponse.status(), 200);
   assert.ok((await staticPage.locator("main").innerText()).includes("동성건설은 토목"), "company body is readable without JavaScript");
   assert.equal(await staticPage.locator(".s2-company-intro__body").evaluate(el => getComputedStyle(el).opacity), "1", "pre-rendered content is visible without JavaScript");
@@ -118,19 +119,19 @@ try {
     await staticPage.setViewportSize(size);
     await staticPage.goto(`${base}business/`, { waitUntil: "load" });
     await staticPage.getByRole("navigation", { name: "페이지 섹션" }).getByRole("link", { name: /건축/ }).click();
-    await staticPage.waitForURL("**/business/#architecture");
+    await staticPage.waitForURL("**/business/architecture/#architecture");
     await staticPage.waitForTimeout(1200);
     const visible = await staticPage.evaluate(() => { const rect = document.getElementById("architecture").getBoundingClientRect(); return rect.top >= document.querySelector(".s2-header").getBoundingClientRect().bottom && rect.bottom < innerHeight; });
     assert.equal(visible, true, `${size.width}x${size.height}: no-JS section target is visible below header`);
   }
   await staticPage.setViewportSize({ width: 390, height: 844 });
-  await staticPage.goto(`${base}contact/`, { waitUntil: "domcontentloaded" });
+  await staticPage.goto(`${base}contact/`, { waitUntil: "load" });
   assert.equal(await staticPage.locator(".s2-inquiry-form").isHidden(), true, "contact form is hidden without JavaScript");
   assert.equal(await staticPage.locator(".s2-inquiry-disabled").isVisible(), true, "contact explains that JavaScript is required");
   assert.equal(await staticPage.locator(".s2-inquiry-form input, .s2-inquiry-form textarea, .s2-inquiry-form select, .s2-inquiry-form button").evaluateAll(elements => elements.every(el => el.disabled)), true, "static form controls are disabled even before JavaScript runs");
   await assert.rejects(() => staticPage.locator("#organization").fill("private-test-data", { timeout: 500 }), "a visitor cannot enter data without JavaScript");
   assert.equal(staticPage.url(), `${base}contact/`, "no personal data appears in the URL");
-  await staticPage.goto(base, { waitUntil: "domcontentloaded" });
+  await staticPage.goto(base, { waitUntil: "load" });
   for (const selector of [".s2-home-hero__controls", ".s2-projects-home__controls", ".s2-footer__body > button"]) {
     assert.equal(await staticPage.locator(selector).isHidden(), true, `JavaScript-only control ${selector} is hidden`);
   }
@@ -139,31 +140,31 @@ try {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
   const page = await context.newPage();
   for (const route of routes) {
-    const response = await page.goto(localUrl(route), { waitUntil: "domcontentloaded" });
+    const response = await page.goto(localUrl(route), { waitUntil: "load" });
     assert.equal(response.status(), 200);
-    await page.locator("#s2-mobile-menu").waitFor({ state: "attached" });
+    await page.locator(".s2-menu-button").waitFor({ state: "visible" });
     const heading = (await page.locator("main h1").innerText()).replace(/\s/g, "");
     assert.equal(heading, seoForPath(route).heading.replace(/\s/g, ""), `${route} matches expected page after JavaScript renders`);
   }
-  await page.goto(`${base}company/`, { waitUntil: "domcontentloaded" });
+  await page.goto(`${base}company/`, { waitUntil: "load" });
   await page.getByRole("button", { name: "전체 메뉴 열기" }).click();
   await page.locator(".s2-mobile-menu nav > div:nth-child(2) > a").click();
-  await page.waitForURL("**/sample_site2/business");
+  await page.waitForURL("**/sample_site2/business/");
   await page.waitForFunction(() => document.title.startsWith("사업영역"));
   assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"), seoForPath("/business").url, "client navigation updates canonical");
   assert.equal(await page.locator('meta[property="og:url"]').getAttribute("content"), seoForPath("/business").url, "client navigation updates social URL");
-  await page.goto(`${base}business/civil/`, { waitUntil: "domcontentloaded" });
-  await page.waitForFunction(() => document.title.startsWith("사업영역"));
-  assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"), seoForPath("/business").url, "duplicate route keeps parent canonical");
-  await page.goto(`${base}this-page-does-not-exist/`, { waitUntil: "domcontentloaded" });
+  await page.goto(`${base}business/civil/`, { waitUntil: "load" });
+  await page.waitForFunction(title => document.title === title,seoForPath("/business/civil").pageTitle);
+  assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"),seoForPath("/business/civil").url,"guide has its own canonical");
+  await page.goto(`${base}this-page-does-not-exist/`, { waitUntil: "load" });
   assert.equal(await page.locator('meta[name="robots"]').getAttribute("content"), "noindex,follow");
   await page.getByRole("link", { name: "메인으로 돌아가기" }).click();
-  await page.waitForFunction(() => document.title.startsWith("도시의 기반"));
+  await page.waitForFunction(title => document.title === title, seoForPath("/").pageTitle);
   assert.ok((await page.locator('meta[name="robots"]').getAttribute("content"))?.startsWith("index,follow"), "client navigation restores indexing after 404");
   assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"), siteUrl);
 
   // Verify built-in ?seo=1 management inspector opens cleanly
-  await page.goto(`${base}?seo=1`, { waitUntil: "domcontentloaded" });
+  await page.goto(`${base}?seo=1`, { waitUntil: "load" });
   await page.getByRole("complementary", { name: "SEO 실시간 관리 및 진단 패널" }).waitFor({ state: "visible" });
   await context.close();
   console.log("PASS no-JavaScript content/navigation, JavaScript menu, canonical, 404 recovery, and ?seo=1 inspector");

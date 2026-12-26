@@ -1,0 +1,12 @@
+{
+  "name": "site-media-tools",
+  "private": true,
+  "scripts": {
+    "encode": "node encode.cjs"
+  },
+  "dependencies": {
+    "sharp": "0.34.5",
+    "@fontsource-variable/noto-sans-kr": "6.0.0",
+    "@fontsource-variable/montserrat": "6.0.0"
+  }
+}

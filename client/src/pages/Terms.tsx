@@ -1,11 +1,16 @@
+import { PolicyPreview } from "@/components/PolicyPreview";
 import { LegalSubNav, SiteFrame } from "@/components/SiteShell";
-import { company } from "@/config/company";
+import { company, policiesApproved } from "@/config/company";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { ArrowUpRight } from "lucide-react";
 import { Link } from "wouter";
 
 export default function Terms() {
-  usePageMeta("이용약관", "(주)동성건설 웹사이트 서비스 이용 조건 및 권리·책임에 관한 이용약관");
+  usePageMeta("이용약관", "자료 이용과 상담 준비 안내");
+  return policiesApproved && company.policyEffectiveDate ? <ApprovedText /> : <PolicyPreview index={1} />;
+}
+
+function ApprovedText() {
   return (
     <SiteFrame>
       <section className="s2-legal-page">

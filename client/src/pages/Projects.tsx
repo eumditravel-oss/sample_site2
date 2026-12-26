@@ -1,13 +1,14 @@
+import { useInquiryDraft } from "@/context/InquiryDraft";
 import { PageHero, Reveal, SiteFrame } from "@/components/SiteShell";
-import { categoryLabel, projectArchive, type ProjectCategory } from "@/data/projects";
+import { categoryLabel, projectArchive, projectType, type ProjectCategory } from "@/data/projects";
 import { usePageMeta } from "@/hooks/usePageMeta";
-import { assetPath } from "@/lib/assets";
+import { FieldImage } from "@/components/FieldImage";
 import { ArrowUpRight } from "lucide-react";
 import { useState } from "react";
 import { Link } from "wouter";
 
 const filters: Array<{ key: "all" | ProjectCategory; label: string }> = [
-  { key: "all", label: "전체 역량 (06)" },
+  { key: "all", label: "전체 유형 (06)" },
   { key: "civil", label: "토목사업 (02)" },
   { key: "architecture", label: "건축사업 (02)" },
   { key: "field", label: "외부인프라 (02)" },
@@ -15,6 +16,7 @@ const filters: Array<{ key: "all" | ProjectCategory; label: string }> = [
 
 export default function Projects() {
   usePageMeta("프로젝트 및 수행역량", "공종별 핵심 기술 기준과 수행 체계를 소개하는 (주)동성건설 프로젝트 아카이브");
+  const {setDraft} = useInquiryDraft();
   const [selectedCategory, setSelectedCategory] = useState<"all" | ProjectCategory>("all");
 
   const visibleProjects =
@@ -28,29 +30,28 @@ export default function Projects() {
         index="03"
         eyebrow="PROJECT & CAPABILITY"
         title="프로젝트"
-        description="공종별 엔지니어링 수행 범위와 검증된 실적 공개 원칙을 안내합니다."
+        description="시설 유형별 공사 범위와 품질 검토 항목을 예시로 안내합니다."
         image="/field-04.jpg"
       />
       <section className="s2-project-index">
         <Reveal className="s2-project-index__intro">
           <p>CAPABILITY &amp; ARCHIVE POLICY</p>
           <h2>
-            공종별 핵심 수행 역량과
+            시설 유형별 공사 범위와
             <br />
-            투명한 아카이브 기준.
+            발주 전 확인할 사항
           </h2>
           <span>
-            아래 아카이브는 (주)동성건설이 수행하는 주요 공종별 기술 범위와 품질 관리 포인트를 안내합니다. 개별 현장의 발주처명·준공연도·사진은 발주처 공개 승인이 완료된 건에 한해 정확히 등재합니다.
+            아래 여섯 가지 사례와 사진은 공종별 검토 항목을 설명하기 위한 예시입니다. 실제 준공 실적은 발주처의 공개 승인을 거쳐 별도로 게시합니다.
           </span>
         </Reveal>
 
-        <div className="s2-project-filters" role="tablist" aria-label="사업부문별 필터">
+        <div className="s2-project-filters" role="group" aria-label="사업부문별 필터">
           {filters.map((filter) => (
             <button
               key={filter.key}
               type="button"
-              role="tab"
-              aria-selected={selectedCategory === filter.key}
+              aria-pressed={selectedCategory === filter.key}
               className={selectedCategory === filter.key ? "is-active" : ""}
               onClick={() => setSelectedCategory(filter.key)}
             >
@@ -61,9 +62,9 @@ export default function Projects() {
 
         <div className="s2-project-index__grid">
           {visibleProjects.map((project, index) => (
-            <article key={project.id}>
+            <article key={project.id} id={project.id} tabIndex={-1}>
               <figure>
-                <img src={assetPath(project.thumbnail)} alt={`${project.title} 수행역량 이미지`} loading="lazy" decoding="async" />
+                <FieldImage src={project.thumbnail} alt={`${project.title} 수행역량 이미지`} loading="lazy" decoding="async" />
                 <span>{project.code}</span>
               </figure>
               <div>
@@ -90,7 +91,7 @@ export default function Projects() {
                     <dd>{project.highlights.join(" · ")}</dd>
                   </div>
                 </dl>
-                <Link className="s2-project-card-cta" href="/contact">
+                <Link className="s2-project-card-cta" href="/contact" onClick={() => setDraft(previous => ({ ...previous, projectType: projectType[project.category] }))}>
                   유사 공종 검토 문의 <ArrowUpRight size={15} />
                 </Link>
               </div>

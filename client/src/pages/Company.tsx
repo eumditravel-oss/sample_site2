@@ -1,7 +1,7 @@
 import { PageHero, Reveal, SectionNav, SiteFrame } from "@/components/SiteShell";
-import { company } from "@/config/company";
+import { company, businessDisplayName } from "@/config/company";
 import { usePageMeta } from "@/hooks/usePageMeta";
-import { assetPath } from "@/lib/assets";
+import { FieldImage } from "@/components/FieldImage";
 import { ArrowUpRight } from "lucide-react";
 import { Link } from "wouter";
 
@@ -75,7 +75,7 @@ export default function Company() {
           <dl>
             <div>
               <dt>국문 상호</dt>
-              <dd>{company.legalName} ({company.name})</dd>
+              <dd>{businessDisplayName}</dd>
             </div>
             <div>
               <dt>영문 상호</dt>
@@ -103,7 +103,7 @@ export default function Company() {
 
       <section className="s2-company-editorial">
         <figure>
-          <img src={assetPath("field-03.jpg")} alt="구조물 시공 현장에서 설계도면과 태블릿을 대조 검측하는 엔지니어" />
+          <FieldImage src={"field-03.jpg"} alt="구조물 시공 현장에서 설계도면과 태블릿을 대조 검측하는 엔지니어" />
         </figure>
         <Reveal>
           <span>01 / ENGINEERING PRECISION</span>

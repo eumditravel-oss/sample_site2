@@ -1,6 +1,8 @@
-import { SeoInspector } from "@/components/SeoInspector";
-import { company } from "@/config/company";
+import { moveDialogFocus } from "@/lib/dialogFocus";
+import { InspectorLoader } from "@/components/InspectorLoader";
+import { company, businessDisplayName } from "@/config/company";
 import { assetPath } from "@/lib/assets";
+import { FieldImage } from "@/components/FieldImage";
 import { ArrowUp, ArrowUpRight, ChevronDown, Menu, X } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
@@ -45,13 +47,13 @@ const navigation = [
     label: "NEWS",
     title: "뉴스룸",
     href: "/news",
-    links: [{ label: "공식 소식 · 운영안내", href: "/news" }],
+    links: [{ label: "프로젝트 · 이용 안내", href: "/news" }],
   },
   {
     label: "CONTACT",
     title: "프로젝트 문의",
     href: "/contact",
-    links: [{ label: "프로젝트 문의 접수", href: "/contact" }],
+    links: [{ label: "프로젝트 문의 작성", href: "/contact" }],
   },
 ] as const;
 
@@ -65,7 +67,9 @@ const sectionTargets: Record<string, string> = {
 const normalizeRoute = (path: string) => path.split(/[?#]/, 1)[0].replace(/\/+$/, "") || "/";
 
 function scrollToRouteSection(path: string) {
+  if (window.location.hash === "#main-content") return false;
   const id = sectionTargets[normalizeRoute(path)];
+  if (path.startsWith("/business/") && window.location.hash !== "#" + id) return false;
   const target = id ? document.getElementById(id) : null;
   if (!target) return false;
   target.scrollIntoView({ behavior: "instant", block: "start" });
@@ -76,7 +80,7 @@ function scrollToRouteSection(path: string) {
 export function BrandMark({ inverse = false }: { inverse?: boolean }) {
   return (
     <Link href="/" className="s2-brand" aria-label={`${company.name} 홈`}>
-      <img src={assetPath(inverse ? "dongseong-logo-white.svg" : "dongseong-logo.svg")} alt={`${company.name} 로고`} />
+      <img width={550} height={180} src={assetPath(inverse ? "dongseong-logo-white.svg" : "dongseong-logo.svg")} alt={`${company.name} 로고`} />
     </Link>
   );
 }
@@ -123,33 +127,13 @@ export function SiteHeader() {
     document.body.style.overflow = "hidden";
     closeButtonRef.current?.focus({ preventScroll: true });
 
-    const focusable = () =>
-      Array.from(
-        menu.querySelectorAll<HTMLElement>(
-          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
-        ),
-      ).filter((element) => element.getClientRects().length > 0);
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();
         setMobileOpen(false);
-        return;
-      }
-      if (event.key !== "Tab") return;
-      const items = focusable();
-      if (items.length === 0) {
+      } else if (event.key === "Tab" && !event.altKey && !event.ctrlKey && !event.metaKey) {
         event.preventDefault();
-        menu.focus();
-        return;
-      }
-      const first = items[0];
-      const last = items[items.length - 1];
-      if (event.shiftKey && (document.activeElement === first || !menu.contains(document.activeElement))) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && (document.activeElement === last || !menu.contains(document.activeElement))) {
-        event.preventDefault();
-        first.focus();
+        moveDialogFocus(menu, event.shiftKey);
       }
     };
     const onFocusIn = (event: FocusEvent) => {
@@ -184,7 +168,7 @@ export function SiteHeader() {
                 <Link
                   href={item.href}
                   className={active(item.href) ? "is-active" : ""}
-                  aria-current={active(item.href) ? "page" : undefined}
+                  aria-current={normalizeRoute(location) === item.href ? "page" : active(item.href) ? "location" : undefined}
                 >
                   <span>{item.label}</span>
                   <small>{item.title}</small>
@@ -192,7 +176,7 @@ export function SiteHeader() {
                 </Link>
                 <div className="s2-nav-item__panel">
                   {item.links.map((link) => (
-                    <Link key={link.href} href={link.href}>
+                    <Link key={link.href} href={link.href} aria-current={normalizeRoute(location) === normalizeRoute(link.href) ? "page" : undefined}>
                       {link.label}
                       <ArrowUpRight size={13} />
                     </Link>
@@ -206,16 +190,17 @@ export function SiteHeader() {
             className="s2-menu-button"
             type="button"
             onClick={() => setMobileOpen(true)}
-            aria-label="전체 메뉴 열기"
+            aria-haspopup="dialog"
+                aria-label="전체 메뉴 열기"
             aria-expanded={mobileOpen}
-            aria-controls="s2-mobile-menu"
+            aria-controls={mobileOpen ? "s2-mobile-menu" : undefined}
           >
             <Menu />
           </button>
         </div>
       </header>
 
-      {typeof document !== "undefined" &&
+      {mobileOpen &&
         createPortal(
           <div
             id="s2-mobile-menu"
@@ -254,7 +239,7 @@ export function SiteHeader() {
                   </Link>
                   <div>
                     {item.links.map((link) => (
-                      <Link key={link.href} href={link.href}>
+                      <Link key={link.href} href={link.href} aria-current={normalizeRoute(location) === normalizeRoute(link.href) ? "page" : undefined}>
                         {link.label}
                       </Link>
                     ))}
@@ -274,7 +259,7 @@ export function SiteFooter() {
     <footer className="s2-footer">
       <div className="s2-footer__cta">
         <figure>
-          <img src={assetPath("field-01.jpg")} alt="광역 도로 및 교량 기반시설 토목 시공 전경" loading="lazy" decoding="async" />
+          <FieldImage sizes="100vw" src="field-01.jpg" alt="광역 도로 및 교량 기반시설 토목 시공 전경" loading="lazy" decoding="async" />
         </figure>
         <div>
           <p>PROJECT CONSULTATION</p>
@@ -301,27 +286,27 @@ export function SiteFooter() {
         <dl aria-label="기업 기본 정보">
           <div>
             <dt>COMPANY</dt>
-            <dd>{company.legalName} ({company.name})</dd>
+            <dd>{businessDisplayName}</dd>
           </div>
-          <div>
+          {company.identityVerified && <div>
             <dt>CEO / REG.</dt>
             <dd>
               대표자: {company.ceo ?? "업체 확인 후 고시"} · 사업자등록번호: {company.businessNumber ?? "확인 후 고시"}
             </dd>
-          </div>
-          <div>
+          </div>}
+          {company.licenseInfo && <div>
             <dt>LICENSE</dt>
-            <dd>{company.licenseInfo ?? "보유 건설업 면허·등록번호 확인 후 고시"}</dd>
-          </div>
+            <dd>{company.licenseInfo}</dd>
+          </div>}
           <div>
             <dt>CONTACT</dt>
             <dd>
-              전화: {company.phone ?? "대표번호 등록 준비 중"} · 이메일: {company.email ?? "대표 이메일 등록 준비 중"}
+              {company.phone ? <a href={"tel:" + company.phone.replace(/[^+\d]/g, "")}>{company.phone}</a> : "전화번호 확인 중"} · {company.email ? <a href={"mailto:" + company.email}>{company.email}</a> : "이메일 확인 중"}
             </dd>
           </div>
           <div>
             <dt>OFFICE</dt>
-            <dd>{company.address ?? "본사 도로명 주소 확인 후 고시"}</dd>
+            <dd>{company.address ?? "주소 확인 중"}</dd>
           </div>
         </dl>
 
@@ -333,7 +318,7 @@ export function SiteFooter() {
           <Link href="/contact">프로젝트 문의</Link>
         </nav>
 
-        <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} aria-label="맨 위로 이동">
+        <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" })} aria-label="TOP · 맨 위로 이동">
           <ArrowUp />
           <span>TOP</span>
         </button>
@@ -349,7 +334,7 @@ export function SiteFooter() {
         </div>
         <div className="s2-footer__copyright">
           <small>{company.copyright}</small>
-          <span>확인되지 않은 사업자 식별정보·수행실적은 임의로 기재하지 않으며, 공식 서류 확인 후 고시합니다.</span>
+          {(!company.identityVerified || !company.contentApproved || !company.mediaApproved) && <span>업체 확인용 시안입니다. 상호·사진·사업 범위 및 연락처는 검토 중입니다.</span>}
         </div>
       </div>
     </footer>
@@ -359,7 +344,15 @@ export function SiteFooter() {
 export function SiteFrame({ children }: { children: ReactNode }) {
   const [location] = useLocation();
   useEffect(() => {
-    if (!scrollToRouteSection(location)) window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    const card = document.getElementById(window.location.hash.slice(1));
+    if (card?.matches(".s2-project-index__grid article[id]")) {
+      card.scrollIntoView({ behavior: "instant", block: "start" });
+      card.focus({ preventScroll: true });
+      return;
+    }
+    if (window.location.hash && !sectionTargets[normalizeRoute(location)] && document.getElementById(window.location.hash.slice(1))) return;
+    if (scrollToRouteSection(location)) return;
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
   }, [location]);
   return (
     <div
@@ -384,9 +377,9 @@ export function SiteFrame({ children }: { children: ReactNode }) {
           ))}
         </nav>
       </noscript>
-      <main id="main-content">{children}</main>
+      <main id="main-content" tabIndex={-1}>{children}</main>
       <SiteFooter />
-      <SeoInspector />
+      <InspectorLoader />
     </div>
   );
 }
@@ -406,7 +399,7 @@ export function PageHero({
 }) {
   return (
     <section className="s2-page-hero">
-      <img src={assetPath(image)} alt="" />
+      <FieldImage src={image} sizes="100vw" loading="eager" fetchPriority="high" alt="" />
       <div className="s2-page-hero__veil" />
       <div className="s2-page-hero__copy">
         <span>{index}</span>
@@ -443,10 +436,10 @@ export function SectionNav({ items }: { items: Array<{ label: string; href: stri
       <noscript>
         <nav className="s2-section-nav" aria-label="페이지 섹션">
           {items.map((item, index) => (
-            <a key={item.href} href={item.href.includes("#") ? `#${item.href.split("#")[1]}` : item.href}>
+            <Link key={item.href} href={item.href}>
               <span>0{index + 1}</span>
               {item.label}
-            </a>
+            </Link>
           ))}
         </nav>
       </noscript>
@@ -483,6 +476,8 @@ export function Reveal({ children, className = "" }: { children: ReactNode; clas
   useEffect(() => {
     const element = ref.current;
     if (!element) return;
+    if (!window.IntersectionObserver || window.matchMedia("(prefers-reduced-motion: reduce)").matches || element.getBoundingClientRect().top <= window.innerHeight) return;
+    element.classList.add("is-waiting");
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
@@ -490,7 +485,7 @@ export function Reveal({ children, className = "" }: { children: ReactNode; clas
           observer.disconnect();
         }
       },
-      { threshold: 0.15 },
+      { threshold: 0, rootMargin: "100px 0px" },
     );
     observer.observe(element);
     return () => observer.disconnect();

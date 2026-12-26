@@ -1,9 +1,11 @@
+import { directoryUrl, useDirectoryLocation } from "@/lib/routing";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import { InquiryDraftProvider } from "@/context/InquiryDraft";
 import Business from "@/pages/Business";
 import Company from "@/pages/Company";
 import Contact from "@/pages/Contact";
 import EmailPolicy from "@/pages/EmailPolicy";
+import WorkGuide from "@/pages/WorkGuide";
 import Home from "@/pages/Home";
 import News from "@/pages/News";
 import NotFound from "@/pages/NotFound";
@@ -20,9 +22,9 @@ function Routes() {
       <Route path="/company" component={Company} />
       <Route path="/company/philosophy" component={Company} />
       <Route path="/business" component={Business} />
-      <Route path="/business/civil" component={Business} />
-      <Route path="/business/architecture" component={Business} />
-      <Route path="/business/field" component={Business} />
+      <Route path="/business/civil" component={WorkGuide} />
+      <Route path="/business/architecture" component={WorkGuide} />
+      <Route path="/business/field" component={WorkGuide} />
       <Route path="/projects" component={Projects} />
       <Route path="/quality" component={Quality} />
       <Route path="/quality/safety" component={Quality} />
@@ -52,7 +54,7 @@ export default function App({ ssrPath }: { ssrPath?: string }) {
   const base = import.meta.env.BASE_URL.replace(/\/$/, "");
   return (
     <ErrorBoundary>
-      <Router base={base} ssrPath={ssrPath}>
+      <Router hook={useDirectoryLocation} hrefs={directoryUrl} base={base} ssrPath={ssrPath}>
         <InquiryDraftProvider>
           <Routes />
         </InquiryDraftProvider>

@@ -17,6 +17,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      VITE_SITE_URL: ${{ vars.VITE_SITE_URL }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -29,8 +31,12 @@ jobs:
           cache: pnpm
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+      - name: Type check and verify source
+        run: pnpm check && pnpm test
       - name: Build
         run: pnpm build
+      - name: Verify static pages, feeds, links and transfer budgets
+        run: pnpm seo:audit
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact

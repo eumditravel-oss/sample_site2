@@ -1,3 +1,4 @@
+import { guides } from "@/data/guides";
 import { company } from "./company";
 
 /**
@@ -9,28 +10,17 @@ import { company } from "./company";
  * ============================================================================
  */
 export const seoConfig = {
-  // 정식 도메인 연결 시 아래 주소만 변경하면 전체 canonical, sitemap.xml, rss.xml, robots.txt가 일괄 갱신됩니다.
-  siteUrl: "https://eumditravel-oss.github.io/sample_site2/",
+  // Use VITE_SITE_URL to move both the paths and the metadata.
+  siteUrl:
+    (import.meta.env.VITE_SITE_URL || "https://eumditravel-oss.github.io/sample_site2/").replace(/\/+$/, "") + "/",
   siteName: company.name,
   locale: "ko_KR",
   language: "ko",
-  lastModified: "2026-11-17",
   ogImage: "og.png",
   ogImageWidth: 1200,
   ogImageHeight: 630,
-  ogImageAlt: "(주)동성건설 — 토목·건축·외부인프라 통합 엔지니어링 파트너",
-  defaultKeywords: [
-    "동성건설",
-    "(주)동성건설",
-    "종합건설",
-    "토목공사",
-    "건축시공",
-    "도로교량시공",
-    "부지조성공사",
-    "산업시설건축",
-    "물류센터시공",
-    "외부인프라",
-  ],
+  ogImageAlt: "(주)동성건설 토목·건축·외부시설 안내",
+  defaultKeywords: [company.name],
   // 검색엔진 웹마스터 도구 소유권 확인 메타태그 코드 (발급받은 content 값만 입력하면 전 페이지 <head>에 자동 삽입)
   verification: {
     naver: null as string | null, // 예: "a1b2c3d4e5f6..." (네이버 서치어드바이저)
@@ -48,125 +38,113 @@ export type SeoPageEntry = {
   heading: string;
   breadcrumb: string;
   indexable: boolean;
-  priority: string;
-  changefreq: "weekly" | "monthly" | "yearly";
 };
 
 export const seoPages: Record<string, SeoPageEntry> = {
   "/": {
-    title: "도시의 기반과 건축의 가치를 완성하는 종합건설 파트너",
+    title: "토목·건축·외부시설 공사와 프로젝트 검토",
     description:
-      "(주)동성건설 공식 웹사이트입니다. 도로·교량·부지조성 토목사업부터 업무·스마트 물류 건축, 외부 인프라까지 통합 엔지니어링 체계로 책임 시공합니다.",
+      "도로와 부지조성, 업무시설과 물류센터 건축, 단지 외부시설 정비의 사업 범위와 프로젝트별 검토 자료를 안내합니다.",
     keywords: ["동성건설", "(주)동성건설", "토목건축", "종합건설사", "인프라시공", "건축시공"],
     heading: "도시를 움직이는 기반을 구축합니다.",
     breadcrumb: "홈",
     indexable: true,
-    priority: "1.0",
-    changefreq: "weekly",
   },
   "/company": {
-    title: "기업정보 및 경영철학",
+    title: "기업정보와 프로젝트 수행 절차",
     description:
-      "토목·건축·외부시설을 하나의 통합 프로젝트 관점으로 수행하는 (주)동성건설의 기업 개요, 3대 경영철학 및 4단계 프로젝트 수행 절차를 소개합니다.",
+      "동성건설의 토목·건축·외부시설 분야와 경영철학을 소개하고 설계도서 검토부터 공정 관리, 준공 인계까지의 절차를 안내합니다.",
     keywords: ["동성건설 기업정보", "동성건설 회사소개", "건설사 경영철학", "프로젝트 수행체계"],
     heading: "기업정보",
     breadcrumb: "기업정보",
     indexable: true,
-    priority: "0.9",
-    changefreq: "monthly",
   },
   "/business": {
-    title: "사업영역 — 토목 · 건축 · 외부인프라",
+    title: "사업영역 | 토목·건축·외부시설",
     description:
-      "광역 도로·부지조성 토목공사, 사옥·연구시설·스마트 물류센터 건축공사, 단지 외부광장·부대토목까지 (주)동성건설의 3대 핵심 사업영역을 확인하세요.",
+      "부지조성부터 물류센터 건축, 단지 내 도로와 광장 정비까지 세 사업 분야의 차이와 관련 공종을 살펴보고 분야별 문의 자료를 확인하세요.",
     keywords: ["토목사업", "건축사업", "부지조성", "물류센터건축", "공장신축", "부대토목"],
     heading: "사업영역",
     breadcrumb: "사업영역",
     indexable: true,
-    priority: "0.9",
-    changefreq: "monthly",
   },
   "/projects": {
-    title: "프로젝트 및 공종별 수행역량 아카이브",
+    title: "도로·업무시설·물류센터 등 공종별 검토 사례",
     description:
-      "(주)동성건설의 도로·교량 인프라, 산업·택지 부지조성, 업무복합시설, 스마트 물류시설 등 주요 공종별 기술 범위와 품질 검측 기준을 안내합니다.",
+      "도로와 교량, 산업 부지, 업무시설과 물류센터 등 여섯 가지 예시를 통해 주요 공사 범위와 품질 검토 항목을 시설 유형별로 비교하세요.",
     keywords: ["동성건설 프로젝트", "토목시공역량", "건축포트폴리오", "산업시설시공", "구조물검측"],
     heading: "프로젝트",
     breadcrumb: "프로젝트",
     indexable: true,
-    priority: "0.8",
-    changefreq: "monthly",
   },
   "/quality": {
-    title: "품질·안전 경영 시스템 (QHSE)",
+    title: "품질 관리 절차와 현장 안전 원칙",
     description:
-      "착공 전 도서 정합성 검토, 반입 자재 검수, 공정별 필수 입회 검측(Hold Point) 및 현장 안전보건 5대 원칙을 실천하는 (주)동성건설의 품질·안전 기준입니다.",
+      "설계도서와 자재 검토, 다음 공정 전 확인할 항목을 설명합니다. 작업 전 점검과 현장 운영에 관한 안전 원칙도 확인할 수 있습니다.",
     keywords: ["건설품질관리", "안전보건경영", "위험성평가", "현장안전원칙", "동성건설 품질안전"],
     heading: "품질·안전",
     breadcrumb: "품질·안전",
     indexable: true,
-    priority: "0.8",
-    changefreq: "monthly",
   },
   "/news": {
-    title: "뉴스룸 · 공식 안내 및 소식",
+    title: "프로젝트 검토와 문의 이용 안내",
     description:
-      "(주)동성건설의 공식 웹사이트 운영 기준, 프로젝트 사전 검토 안내 및 안전보건 경영방침 등 확인된 기업 소식을 전달합니다.",
+      "사업별 기초 자료, 품질 검토 기록, 이메일 초안과 문의 내용 복사 기능 등 프로젝트를 준비할 때 자주 필요한 정보를 정리했습니다.",
     keywords: ["동성건설 소식", "동성건설 공지사항", "프로젝트 검토 안내"],
     heading: "뉴스룸",
     breadcrumb: "뉴스룸",
     indexable: true,
-    priority: "0.7",
-    changefreq: "weekly",
   },
   "/contact": {
-    title: "프로젝트 문의 및 사전 기술 검토 신청",
+    title: "프로젝트 문의 초안과 검토 자료 준비",
     description:
-      "토목·건축·외부인프라 프로젝트의 사업지 위치, 예정 공종, 희망 착공 시기를 정리해 안전하게 문의 초안을 작성할 수 있는 (주)동성건설 문의 창구입니다.",
+      "발주 기관, 대지 위치, 예정 공종과 착공 희망 시기를 정리하세요. 문의 초안을 복사하거나 이메일 앱에서 수신자와 내용을 직접 확인할 수 있습니다.",
     keywords: ["동성건설 문의", "공사견적문의", "토목건축상담", "프로젝트 기술검토"],
     heading: "프로젝트 문의",
     breadcrumb: "프로젝트 문의",
     indexable: true,
-    priority: "0.8",
-    changefreq: "monthly",
   },
   "/privacy": {
     title: "개인정보처리방침",
-    description: "개인정보 보호법 제30조에 따른 (주)동성건설 공식 웹사이트 개인정보처리방침 법정 고시 안내입니다.",
+    description:
+      "문의 초안이 작성되는 위치와 이메일 앱·클립보드로 전달되는 과정, 개인정보 처리방침의 등록 상태를 확인할 수 있습니다.",
     keywords: ["동성건설 개인정보처리방침"],
     heading: "개인정보처리방침",
     breadcrumb: "개인정보처리방침",
     indexable: false,
-    priority: "0.3",
-    changefreq: "yearly",
   },
   "/terms": {
     title: "이용약관",
-    description: "(주)동성건설 공식 웹사이트 서비스 이용 조건 및 권리·책임에 관한 이용약관 고시입니다.",
+    description: "웹사이트의 공사 안내와 자료를 이용하는 방법 및 정식 이용 조건의 등록 상태를 확인할 수 있습니다.",
     keywords: ["동성건설 이용약관"],
     heading: "이용약관",
     breadcrumb: "이용약관",
     indexable: false,
-    priority: "0.3",
-    changefreq: "yearly",
   },
   "/email-policy": {
     title: "이메일무단수집거부",
-    description: "정보통신망법에 따른 (주)동성건설 웹사이트 이메일 주소 무단수집 거부 공식 고지입니다.",
+    description:
+      "이메일 주소의 무단 수집 거부 안내와 공사 문의에 사용할 이메일 주소의 공개 여부를 확인할 수 있습니다.",
     keywords: ["이메일무단수집거부"],
     heading: "이메일무단수집거부",
     breadcrumb: "이메일무단수집거부",
     indexable: false,
-    priority: "0.3",
-    changefreq: "yearly",
   },
 };
 
+for (const guide of guides) {
+  seoPages["/business/" + guide.slug] = {
+    title: guide.heading,
+    heading: guide.heading,
+    breadcrumb: guide.heading,
+    description: guide.lead,
+    keywords: [guide.heading],
+    indexable: true,
+  };
+}
+
 export const seoAliases: Record<string, string> = {
   "/company/philosophy": "/company",
-  "/business/civil": "/business",
-  "/business/architecture": "/business",
-  "/business/field": "/business",
   "/quality/safety": "/quality",
   "/services": "/business",
   "/services/scope": "/business",
@@ -180,14 +158,19 @@ export const seoAliases: Record<string, string> = {
 };
 
 export function seoForPath(path: string) {
-  const normalized = path.replace(/\/+$/, "") || "/";
-  const canonicalPath = seoAliases[normalized] ?? normalized;
-  const page = seoPages[canonicalPath];
+  const normalized = path.split(/[?#]/, 1)[0].replace(/\/+$/, "") || "/";
+  const canonicalPath = Object.hasOwn(seoAliases, normalized) ? seoAliases[normalized] : normalized;
+  const page = Object.hasOwn(seoPages, canonicalPath) ? seoPages[canonicalPath] : null;
   if (!page) return null;
   const isAlias = normalized !== canonicalPath;
   const url = canonicalPath === "/" ? siteUrl : `${siteUrl}${canonicalPath.slice(1)}/`;
   const ogImageUrl = `${siteUrl}${seoConfig.ogImage}`;
-  const robots = page.indexable && !isAlias ? "index,follow,max-image-preview:large,max-snippet:-1" : page.indexable ? "index,follow" : "noindex,follow";
+  const robots =
+    page.indexable && !isAlias
+      ? "index,follow,max-image-preview:large,max-snippet:-1"
+      : page.indexable
+        ? "index,follow"
+        : "noindex,follow";
   return {
     ...page,
     routePath: normalized,
@@ -195,7 +178,7 @@ export function seoForPath(path: string) {
     url,
     ogImageUrl,
     robots,
-    keywordString: Array.from(new Set([...page.keywords, ...seoConfig.defaultKeywords])).join(", "),
+    keywordString: [...new Set([company.name, ...page.keywords])].join(", "),
     pageTitle: `${page.title} | ${company.name}`,
   };
 }
@@ -207,86 +190,59 @@ export function indexableRoutes() {
 }
 
 export function structuredData(page: NonNullable<ReturnType<typeof seoForPath>>) {
-  const orgId = `${siteUrl}#organization`;
-  const siteId = `${siteUrl}#website`;
-
-  const orgNode: Record<string, unknown> = {
-    "@type": "GeneralContractor",
-    "@id": orgId,
-    name: company.name,
-    legalName: company.legalName,
-    alternateName: company.nameEn,
-    url: siteUrl,
-    logo: {
-      "@type": "ImageObject",
-      url: `${siteUrl}dongseong-logo.svg`,
-    },
-    image: page.ogImageUrl,
-    knowsAbout: [
-      "토목공사 (도로·교량·부지조성·옹벽·관로)",
-      "건축공사 (업무·연구시설·스마트 물류센터·제조공장)",
-      "외부인프라 및 시설물 성능개선 시공",
-    ],
-  };
-
-  if (company.phone) orgNode.telephone = company.phone;
-  if (company.email) orgNode.email = company.email;
-  if (company.ceo) orgNode.founder = company.ceo;
-  if (company.businessNumber) orgNode.taxID = company.businessNumber;
-  if (company.address) {
-    orgNode.address = {
-      "@type": "PostalAddress",
-      streetAddress: company.address,
-      addressCountry: "KR",
-    };
-  }
-
-  const breadcrumbItems: Array<{ "@type": string; position: number; name: string; item: string }> = [
-    {
-      "@type": "ListItem",
-      position: 1,
-      name: "홈",
-      item: siteUrl,
-    },
-  ];
-  if (page.canonicalPath !== "/") {
-    breadcrumbItems.push({
-      "@type": "ListItem",
-      position: 2,
-      name: page.breadcrumb,
-      item: page.url,
+  const siteId = siteUrl + "#website";
+  const orgId = siteUrl + "#organization";
+  const crumbId = page.url + "#breadcrumb";
+  const graph: Record<string, unknown>[] = [];
+  // A trading name in a mock-up does not establish a local business or a publisher.
+  const approved = company.identityVerified && Boolean(company.legalName);
+  if (approved) {
+    graph.push({
+      "@type": company.address ? "GeneralContractor" : "Organization",
+      "@id": orgId,
+      name: company.name,
+      legalName: company.legalName,
+      alternateName: company.nameEn,
+      url: siteUrl,
+      logo: siteUrl + "dongseong-logo.svg",
+      image: page.ogImageUrl,
+      ...(company.phone && { telephone: company.phone }),
+      ...(company.email && { email: company.email }),
+      ...(company.address && {
+        address: { "@type": "PostalAddress", streetAddress: company.address, addressCountry: "KR" },
+      }),
     });
   }
-
-  return {
-    "@context": "https://schema.org",
-    "@graph": [
-      orgNode,
-      {
-        "@type": "WebSite",
-        "@id": siteId,
-        name: company.name,
-        alternateName: company.nameEn,
-        url: siteUrl,
-        publisher: { "@id": orgId },
-        inLanguage: "ko-KR",
-      },
-      {
-        "@type": "WebPage",
-        "@id": `${page.url}#webpage`,
-        url: page.url,
-        name: page.pageTitle,
-        description: page.description,
-        isPartOf: { "@id": siteId },
-        about: { "@id": orgId },
-        breadcrumb: { "@id": `${page.url}#breadcrumb` },
-        inLanguage: "ko-KR",
-      },
-      {
-        "@type": "BreadcrumbList",
-        "@id": `${page.url}#breadcrumb`,
-        itemListElement: breadcrumbItems,
-      },
-    ],
-  };
+  graph.push({
+    "@type": "WebSite",
+    "@id": siteId,
+    name: seoConfig.siteName,
+    url: siteUrl,
+    inLanguage: "ko-KR",
+    ...(approved && { publisher: { "@id": orgId } }),
+  });
+  const isHome = page.canonicalPath === "/";
+  const guide = guides.find(item => "/business/" + item.slug === page.canonicalPath);
+  graph.push({
+    "@type": "WebPage",
+    "@id": page.url + "#webpage",
+    url: page.url,
+    name: page.pageTitle,
+    description: page.description,
+    inLanguage: "ko-KR",
+    isPartOf: { "@id": siteId },
+    ...(approved && { about: { "@id": orgId } }),
+    ...(!isHome && { breadcrumb: { "@id": crumbId } }),
+  });
+  if (!isHome) {
+    const trail = [{ name: "홈", item: siteUrl }];
+    if (guide) trail.push({ name: "사업영역", item: siteUrl + "business/" });
+    trail.push({ name: page.breadcrumb, item: page.url });
+    graph.push({
+      "@type": "BreadcrumbList",
+      "@id": crumbId,
+      itemListElement: trail.map((entry, i) => ({ "@type": "ListItem", position: i + 1, ...entry })),
+    });
+  }
+  return { "@context": "https://schema.org", "@graph": graph };
 }

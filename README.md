@@ -1,27 +1,53 @@
-# (주)동성건설 공식 웹사이트
+# (주)동성건설 웹사이트 운영 안내
 
-(주)동성건설의 토목·건축·외부 인프라 통합 엔지니어링 시공 역량을 소개하는 반응형 기업 웹사이트입니다.
+[GitHub Pages에서 열기](https://eumditravel-oss.github.io/sample_site2/) · [검색 정보 확인](https://eumditravel-oss.github.io/sample_site2/?seo=1) · [사이트맵](https://eumditravel-oss.github.io/sample_site2/sitemap.xml) · [RSS](https://eumditravel-oss.github.io/sample_site2/rss.xml)
 
-## 실행
+토목·건축·외부시설의 사업 범위와 프로젝트 발주 전 검토 자료를 안내하는 Vite와 React 기반 정적 사이트입니다. 배포 대상은 `dist/public`입니다. 현재 상호와 사진은 확인용이며 업체 실적, 수신처, 정책 문안의 승인이 필요합니다.
 
-```bash
-pnpm install
-pnpm dev
-```
+## 설치와 검수
 
-## 검증 및 빌드
+배포 환경은 Node.js 22와 pnpm 11.19.0입니다. 저장소 루트에서 `pnpm install` 후 `pnpm dev`로 개발 서버를 시작합니다. 아래 명령은 PowerShell에서 GitHub Pages의 하위 경로까지 포함해 확인합니다.
 
-```bash
+```powershell
 pnpm check
 pnpm test
+$env:GITHUB_ACTIONS = "true"
 pnpm build
 pnpm seo:audit
+pnpm test:browser
 ```
 
-## 웹사이트 내 SEO 관리 및 정적 프리렌더링 구조
+- 브라우저 검사는 빌드 폴더에 임시 로컬 서버를 띄웁니다. `CHROME_BIN`으로 설치된 Chrome 또는 Chromium 경로를 지정할 수 있습니다. 빠른 검사는 `node scripts/verify-site.mjs --quick`으로 실행합니다. Playwright에 맞는 엔진이 설치돼 있으면 `BROWSER_ENGINE`을 `webkit` 또는 `firefox`로 바꿀 수 있습니다.
+- `pnpm seo:audit`는 HTML·내부 링크·앵커·이미지·메타데이터·JSON-LD·피드·404와 gzip 기준 용량을 검사합니다. 브라우저 검사는 메뉴, 화면 회전, 키보드 초점, 스크립트 비활성화, 초안 복사와 오류 복구를 확인합니다. 실제 기기의 키보드·안전 영역·확대·접힘 확인은 별도로 진행합니다.
+- `main`에 반영하면 GitHub Actions가 타입, 기본 소스 검사, 빌드, 정적 감사를 순서대로 실행한 뒤 Pages에 게시합니다. 브라우저 검사는 반영 전에 로컬에서 수행합니다. 문제가 생기면 이전의 정상 커밋을 기준으로 수정 후 재배포하고, 주소 및 CSS·JS 응답을 재확인합니다.
 
-- **중앙 집중형 SEO 설정 (`client/src/config/seo.ts`)**: 정식 도메인(`siteUrl`), 검색엔진 웹마스터 소유권 인증 코드(`verification.naver`, `verification.google`, `verification.bing`), 기본 키워드, 소셜 미리보기 이미지(`og.png`), 페이지별 제목·설명·키워드·색인 여부(`indexable`)를 이 파일 한 곳에서 일괄 관리합니다.
-- **웹사이트 내 실시간 SEO 인스펙터 (`?seo=1`)**: 웹사이트 어느 페이지에서든 URL 뒤에 `?seo=1`을 붙여 접속하면 우측 하단에 **실시간 SEO 진단 인스펙터 패널**이 열립니다(세션 유지, `?seo=0` 또는 닫기 버튼으로 해제). 일반 방문자나 검색 로봇에게는 렌더링되지 않으며, 검색결과(SERP) 미리보기, 제목·설명 글자 수, H1 유일성, 이미지 `alt` 누락 여부, JSON-LD 스키마, `sitemap.xml` / `rss.xml` / `robots.txt` 바로 열기·복사 기능을 제공합니다.
-- **자동 생성 산출물 (`scripts/prerender.mjs`)**: 빌드 시 24개 라우트 문서의 정적 HTML, 페이지별 메타데이터, 4종 `@graph` JSON-LD(`GeneralContractor`, `WebSite`, `WebPage`, `BreadcrumbList`), `sitemap.xml`(색인 대상 7개 대표 비즈니스 페이지), `rss.xml`(네이버 서치어드바이저 제출용 RSS 2.0 피드), `robots.txt`, `404.html`을 `dist/public`에 자동 생성합니다. 법적 고지 페이지(`/privacy`, `/terms`, `/email-policy`)는 자동으로 `noindex,follow` 처리되어 핵심 비즈니스 페이지 위주로 검색 노출이 집중됩니다.
-- **기업 식별정보 연동 (`client/src/config/company.ts`)**: 검증되지 않은 회사 연락처·주소·실적 정보는 임의로 표기하지 않으며, 의뢰인 자료 확정 시 `company.ts`에 입력하면 UI와 JSON-LD 구조화 데이터에 동시에 자동 반영됩니다.
-- **SEO 및 브라우저 자동 검수 (`scripts/verify-seo.mjs`)**: GitHub Pages 경로로 빌드한 뒤 정적 HTML, 로컬 HTTP 응답, 무자바스크립트(No-JS) 본문/내비게이션, 모바일 메뉴, canonical, 404 복구 및 `?seo=1` 인스펙터 동작을 자동 검증합니다. (참고: GitHub Pages 서브경로 배포 환경에서는 루트 도메인 연결 전까지 도메인 루트의 `robots.txt`가 우선 적용되며, 정식 루트 도메인 연결 시 생성된 `robots.txt`가 즉시 작동합니다.)
+## 정식 운영 전
+
+1. `client/src/config/company.ts`에서 승인된 법인명과 대표 연락처, 상담 시간, 지역, 개인정보 담당 부서와 보관 안내를 반영합니다. 공개할 수 있는 값만 넣습니다. 업체 식별 자료를 대조한 후 `identityVerified`를 설정합니다. 상호 변경 시 코드, 원본 로고, 공유 이미지와 기본 HTML의 표기도 함께 검색합니다.
+2. 시공 범위와 문의 예시, 사진 및 로고 권리를 확인한 뒤 `contentApproved`, `mediaApproved`를 설정합니다. 실적을 추가할 때는 업체의 수행 범위와 게시 권한을 확인하고 날짜와 수치의 근거를 보관합니다.
+3. `client/src/pages`의 `Privacy.tsx`, `Terms.tsx`, `EmailPolicy.tsx`에 실제 승인 문안을 적용합니다. 시행일과 보관 안내를 대조하고 `policyEffectiveDate`, `policiesApproved`를 설정합니다. 현재 표시되는 `PolicyPreview.tsx`는 이용 방식과 검토 상태를 설명합니다.
+4. 문의 화면은 브라우저 메모리에서 초안을 정리합니다. 복사하거나 기기 메일 앱으로 옮긴 뒤 작성자가 직접 발송합니다. 수신 이메일이 미정이면 받는 사람 칸이 비어 있습니다. 새로고침으로 초안이 사라질 수 있습니다. 자동 접수 기능이 필요하면 승인된 수신 시스템과 접근 권한, 스팸 방지, 오류 처리, 보존·삭제 절차를 먼저 설계하고 CSP와 고지를 함께 갱신합니다.
+5. `pnpm launch:check`는 정식 운영에 필요한 설정을 별도로 확인합니다. 미확정 항목이 있으면 종료 코드 1을 반환합니다. 통과 후 실제 수신처와 합의한 테스트, 약관 검토, 전화와 지도 연결 확인을 마칩니다.
+
+## 검색과 콘텐츠
+
+- `client/src/config/seo.ts`에서 제목, 설명, 대표 주소, 색인 설정, 공유 이미지, Google·네이버·Bing의 공개용 소유 확인 메타 값을 관리합니다. 비밀 키나 계정 정보는 저장하지 않습니다. `?seo=1`로 진단 도구를 열고 닫기 또는 `?seo=0`으로 해제합니다.
+- `client/src/data/guides.ts`에서 프로젝트 가이드 3개의 질문, 준비 자료와 예시를 수정합니다. 새 경로는 `App.tsx`와 SEO 설정, 내부 링크와 브라우저 테스트에도 추가합니다. 사업 부문, 소식과 프로젝트는 `client/src/data/areas.ts`, `news.ts`, `projects.ts`에서 관리합니다.
+- `scripts/prerender.mjs`가 24개 경로의 HTML 및 본문, 404, RSS, 사이트맵(10개 대표 주소)을 생성합니다. 별칭 주소는 대표 URL을 가리키고 정책과 404는 색인에서 제외합니다. 구조화 데이터는 WebSite와 WebPage, 하위 페이지의 BreadcrumbList를 포함합니다. 업체 식별 승인 후 Organization 또는 주소가 있는 경우 GeneralContractor가 추가됩니다.
+- 도메인 이전 시 GitHub Pages의 도메인·DNS·HTTPS를 확인하고 저장소 Actions 변수 `VITE_SITE_URL`에 전체 HTTPS 주소와 경로를 넣어 다시 빌드합니다. 로컬에서도 빌드 프로세스 환경 변수로 지정합니다. 이전 주소의 이동 규칙과 새 대표 주소, 사이트맵 및 자산 경로를 확인합니다. 프로젝트 하위 경로의 `robots.txt`는 [호스트 루트의 규칙](https://developers.google.com/crawling/docs/robots-txt/robots-txt-spec)을 대신하지 않습니다.
+- 최종 도메인 소유권을 확인한 뒤 [Google Search Console](https://search.google.com/search-console/)과 [네이버 서치어드바이저](https://searchadvisor.naver.com/)에서 사이트맵과 대표 URL 수집 상태를 확인합니다. 게시나 검사 통과로 노출 또는 AI 답변 인용이 보장되지는 않습니다. [Google 검색의 AI 기능 안내](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide)를 참고해 검증된 업체 고유 자료를 본문에 유지합니다.
+
+## 이미지와 글꼴
+
+WebP와 자체 호스팅 WOFF2, 이미지 크기 목록을 저장소에 포함합니다. 일상적인 빌드에는 별도 이미지 변환기가 필요 없습니다. 원본 사진이나 한글 문구를 바꿀 경우 아래 명령으로 해당 파일을 다시 생성하고 변경된 결과물을 함께 반영합니다. Python 의존성은 별도 가상 환경을 권장합니다.
+
+```powershell
+Set-Location scripts/media
+npm install --workspaces=false --no-package-lock
+npm run encode
+python -m pip install "fonttools[woff]==4.69.1"
+python fonts.py
+Set-Location ../..
+```
+
+새 사진은 `client/public/field-숫자.jpg` 형식으로 준비하고 도구의 출력 크기를 확인합니다. 세로 화면 자르기와 대체 텍스트도 확인합니다. 글꼴 라이선스는 `client/public/fonts`에 동봉합니다. 변환 후 위의 검수 명령을 다시 실행합니다.

@@ -1,11 +1,16 @@
+import { PolicyPreview } from "@/components/PolicyPreview";
 import { LegalSubNav, SiteFrame } from "@/components/SiteShell";
-import { company } from "@/config/company";
+import { company, policiesApproved } from "@/config/company";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { ArrowUpRight, ShieldCheck } from "lucide-react";
 import { Link } from "wouter";
 
 export default function Privacy() {
-  usePageMeta("개인정보처리방침", "개인정보 보호법 제30조에 따른 (주)동성건설 웹사이트 개인정보처리방침 고시");
+  usePageMeta("개인정보처리방침", "문의 초안과 개인정보 처리 안내");
+  return policiesApproved && company.policyEffectiveDate && company.retentionNotice ? <ApprovedText /> : <PolicyPreview index={0} />;
+}
+
+function ApprovedText() {
   return (
     <SiteFrame>
       <section className="s2-legal-page">
@@ -60,12 +65,8 @@ export default function Privacy() {
               ① 본 웹사이트는 정적 웹 호스팅 방식으로 운영되며, [프로젝트 문의] 화면에 입력한 내용은 웹사이트 서버 데이터베이스(DB)나 브라우저 영구저장소(localStorage, 쿠키 등)에 자동 저장되지 않습니다.
             </p>
             <p>
-              ② 이용자가 이메일 프로그램을 통해 회사 공식 수신처로 직접 발송한 문의 메일에 포함된 개인정보는 <strong>문의 검토 및 회신 목적 달성 시(또는 발송일로부터 최대 1년 이내 상담 종결 시)까지 보유·이용 후 지체 없이 파기</strong>합니다. 다만, 다음의 사유에 해당하는 경우에는 해당 기간 종료 시까지 보존합니다.
+              ② {company.retentionNotice}
             </p>
-            <ul>
-              <li>계약 또는 견적·협의에 관한 중요 기록(도급계약 체결로 이어진 경우): 관련 법령 및 상법상 상사시효 기준에 따름</li>
-              <li>소비자 불만 또는 분쟁처리에 관한 기록: 3년 (전자상거래 등에서의 소비자보호에 관한 법률 준용 시)</li>
-            </ul>
           </article>
 
           <article>

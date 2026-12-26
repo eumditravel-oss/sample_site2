@@ -1,5 +1,6 @@
-@import "tailwindcss";
-@import "tw-animate-css";
+@import "tailwindcss" source(none);
+@import "./fonts.css";
+
 
 @layer base {
   *, *::before, *::after { box-sizing: border-box; }
@@ -9,3 +10,18 @@
   button, a { -webkit-tap-highlight-color: transparent; }
   img { display: block; max-width: 100%; }
 }
+
+.site-retry { padding: 12vh 6vw; text-align: center; }
+.site-retry h1 { font-size: 1.6rem; font-weight: 700; }
+.site-retry p { margin: 20px auto; }
+.site-retry :is(button, a) { display: inline-block; padding: 14px; border: 1px solid; margin: 6px; }
+
+.draft-status { grid-column:1/-1; padding:14px 16px; font-size:15px; line-height:1.65; word-break:keep-all; background:#eff4fb; color:#1c3e6d; border-left:3px solid #245792; }
+.draft-fallback { grid-column:1/-1; width:100%; margin-top:16px; }
+.draft-fallback textarea { width:100%; background:white; color:#182435; }
+
+@media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
+.draft-fallback textarea { display:block; min-width:0; overflow-wrap:anywhere; }
+
+.seo-inspector button { min-height:44px; min-width:44px; }
+body:has(#root[inert]) .seo-inspector { display:none; }

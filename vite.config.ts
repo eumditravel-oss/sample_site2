@@ -4,7 +4,11 @@ import path from "node:path";
 import { defineConfig } from "vite";
 
 export default defineConfig({
-  base: process.env.GITHUB_ACTIONS === "true" ? "/sample_site2/" : "/",
+  base: process.env.VITE_SITE_URL
+    ? new URL(process.env.VITE_SITE_URL).pathname.replace(/\/+$/, "") + "/"
+    : process.env.GITHUB_ACTIONS === "true"
+      ? "/sample_site2/"
+      : "/",
   plugins: [react(), tailwindcss()],
   resolve: {
     alias: {

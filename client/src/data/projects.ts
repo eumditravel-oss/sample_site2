@@ -100,3 +100,9 @@ export const categoryLabel: Record<ProjectCategory, string> = {
   architecture: "건축사업",
   field: "외부인프라",
 };
+
+export const projectType: Record<ProjectCategory, string> = {
+  civil: "토목사업 (도로·교량·부지조성·관로)",
+  architecture: "건축사업 (업무·산업·근린·리모델링)",
+  field: "외부인프라 (단지포장·외구·구조물보강)",
+};

@@ -1,10 +1,11 @@
+import { company } from "@/config/company";
 import { Reveal, SiteFrame } from "@/components/SiteShell";
 import { corporateNews } from "@/data/news";
 import { categoryLabel, projectArchive } from "@/data/projects";
 import { usePageMeta } from "@/hooks/usePageMeta";
-import { assetPath } from "@/lib/assets";
+import { FieldImage, usePlaybackPreference, usePreparedSlides } from "@/components/FieldImage";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Building2, Compass, Factory, HardHat, Pause, Play, ShieldCheck } from "lucide-react";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "wouter";
 
 const heroSlides = [
@@ -18,9 +19,9 @@ const heroSlides = [
         <strong>기반을 구축합니다.</strong>
       </>
     ),
-    description: "광역 도로·교량부터 단지 부지조성까지, 지반과 구조의 조건을 정밀하게 분석해 흔들림 없는 인프라를 완성합니다.",
+    description: "도로와 교량, 단지 부지조성에 필요한 공사 범위와 발주 전에 준비할 자료를 확인하세요.",
     href: "/business/civil#civil",
-    linkLabel: "토목사업 역량 보기",
+    linkLabel: "토목 사업 보기",
   },
   {
     image: "/field-02.jpg",
@@ -34,7 +35,7 @@ const heroSlides = [
     ),
     description: "업무·연구시설부터 스마트 산업시설까지, 구조·외피·설비 인터페이스를 하나의 실행 체계로 관리합니다.",
     href: "/business/architecture#architecture",
-    linkLabel: "건축사업 역량 보기",
+    linkLabel: "건축 사업 보기",
   },
   {
     image: "/field-03.jpg",
@@ -92,10 +93,10 @@ function useReducedMotion() {
 }
 
 export default function Home() {
-  usePageMeta("도시의 기반과 건축의 가치를 완성하는 종합건설 파트너", "토목·건축·외부 인프라를 통합 엔지니어링 체계로 수행하는 (주)동성건설 공식 웹사이트");
+  usePageMeta("도시의 기반과 건축의 가치를 완성하는 종합건설 파트너", "토목·건축·외부 인프라를 통합 엔지니어링 체계로 수행하는 (주)동성건설 웹사이트");
   const reducedMotion = useReducedMotion();
   const [heroIndex, setHeroIndex] = useState(0);
-  const [heroPaused, setHeroPaused] = useState(false);
+  const { paused: heroPaused, setPaused: setHeroPaused, visible } = usePlaybackPreference();
   const [heroHovered, setHeroHovered] = useState(false);
   const [heroFocused, setHeroFocused] = useState(false);
   const [projectIndex, setProjectIndex] = useState(0);
@@ -104,17 +105,19 @@ export default function Home() {
 
   const moveHero = (direction: number) => setHeroIndex((current) => (current + direction + heroSlides.length) % heroSlides.length);
   const moveProject = (next: number) => {
-    const index = (next + projectArchive.length) % projectArchive.length;
+    const index = (next + 3) % 3;
     setProjectIndex(index);
     const card = projectRail.current?.children[index] as HTMLElement | undefined;
     card?.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", inline: "center", block: "nearest" });
   };
 
+  const playing = visible && !heroPaused && !heroHovered && !heroFocused;
+  const prepared = usePreparedSlides(heroIndex, heroSlides.length, playing);
   useEffect(() => {
-    if (reducedMotion || heroPaused || heroHovered || heroFocused) return;
+    if (!playing) return;
     const timer = window.setInterval(() => moveHero(1), 6200);
     return () => window.clearInterval(timer);
-  }, [heroFocused, heroHovered, heroPaused, reducedMotion]);
+  }, [playing]);
 
   const finishSwipe = (clientX: number) => {
     if (pointerStart.current === null) return;
@@ -144,9 +147,9 @@ export default function Home() {
         className="s2-home-hero"
         tabIndex={0}
         aria-label="주요 사업 소개 슬라이드"
-        onMouseEnter={() => setHeroHovered(true)}
+        onMouseEnter={() => setHeroHovered(window.matchMedia("(hover: hover)").matches)}
         onMouseLeave={() => setHeroHovered(false)}
-        onFocusCapture={() => setHeroFocused(true)}
+        onFocusCapture={(event) => setHeroFocused(event.target.matches(":focus-visible"))}
         onBlurCapture={(event) => {
           if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setHeroFocused(false);
         }}
@@ -163,20 +166,20 @@ export default function Home() {
         }}
       >
         <div className="s2-home-hero__media">
-          {heroSlides.map((slide, index) => (
-            <img
+          {heroSlides.map((slide, index) => prepared(index) && (
+            <FieldImage
+              hero
               key={slide.image}
               className={index === heroIndex ? "is-active" : ""}
-              src={assetPath(slide.image)}
+              src={slide.image}
               alt=""
-              fetchPriority={index === 0 ? "high" : "auto"}
+              fetchPriority={index === 0 ? "high" : "low"}
               decoding="async"
-              aria-hidden={index !== heroIndex}
             />
           ))}
         </div>
         <div className="s2-home-hero__veil" />
-        <div className="s2-home-hero__copy" key={heroIndex} aria-live="polite">
+        <div className="s2-home-hero__copy" key={heroIndex} data-animated={heroIndex !== 0} aria-live={playing ? "off" : "polite"}>
           <p>{heroSlides[heroIndex].eyebrow}</p>
           <h1>{heroSlides[heroIndex].title}</h1>
           <span>{heroSlides[heroIndex].description}</span>
@@ -199,7 +202,14 @@ export default function Home() {
           <button
             type="button"
             className="s2-home-hero__pause"
-            onClick={() => setHeroPaused((paused) => !paused)}
+            onClick={() => {
+              if (heroPaused) {
+                // An explicit play request takes priority until the next hover or focus.
+                setHeroHovered(false);
+                setHeroFocused(false);
+              }
+              setHeroPaused(!heroPaused);
+            }}
             aria-label={heroPaused ? "슬라이드 자동 재생" : "슬라이드 자동 재생 일시정지"}
             aria-pressed={heroPaused}
           >
@@ -225,7 +235,7 @@ export default function Home() {
             </div>
             <div>
               <span>
-                (주)동성건설은 개별 공정의 단순 시공을 넘어, 토목 기반·건축 구조·외부 인프라가 맞물리는 전 과정을 체계적인 기술 거버넌스로 관리합니다.
+                (주)동성건설은 도로와 관로, 건물 구조, 단지 외부시설이 맞물리는 구간의 설계와 작업 순서를 함께 검토합니다.
               </span>
               <Link href="/company">
                 기업정보 및 경영철학 <ArrowUpRight />
@@ -252,7 +262,8 @@ export default function Home() {
           <span>프로젝트의 목적과 대지·구조 조건에 맞춰 세 가지 핵심 사업부문을 유기적으로 연결합니다.</span>
         </Reveal>
         <div className="s2-business-home__grid">
-          <Link href="/business/civil#civil" style={{ "--area-image": `url(${assetPath("field-01.jpg")})` } as CSSProperties}>
+          <Link href="/business/civil#civil">
+            <FieldImage src="field-01.jpg" alt="" sizes="(max-width: 760px) 100vw, 35vw" />
             <span>01 / DIVISION</span>
             <HardHat />
             <h3>CIVIL</h3>
@@ -262,7 +273,8 @@ export default function Home() {
               사업 상세 보기 <ArrowUpRight />
             </b>
           </Link>
-          <Link href="/business/architecture#architecture" style={{ "--area-image": `url(${assetPath("field-02.jpg")})` } as CSSProperties}>
+          <Link href="/business/architecture#architecture">
+            <FieldImage src="field-02.jpg" alt="" sizes="(max-width: 760px) 100vw, 35vw" />
             <span>02 / DIVISION</span>
             <Building2 />
             <h3>ARCHITECTURE</h3>
@@ -272,7 +284,8 @@ export default function Home() {
               사업 상세 보기 <ArrowUpRight />
             </b>
           </Link>
-          <Link href="/business/field#field" style={{ "--area-image": `url(${assetPath("field-05.jpg")})` } as CSSProperties}>
+          <Link href="/business/field#field">
+            <FieldImage src="field-05.jpg" alt="" sizes="(max-width: 760px) 100vw, 35vw" />
             <span>03 / DIVISION</span>
             <Factory />
             <h3>INFRA &amp; EXTERIOR</h3>
@@ -292,22 +305,22 @@ export default function Home() {
             <h2>CAPABILITY ARCHIVE</h2>
           </div>
           <div>
-            <span>공종별 핵심 수행 범위와 중점 품질 검측 기준을 소개합니다. 발주처 협의를 마친 준공 실적은 순차 등재됩니다.</span>
+            <span>공종별 검토 범위와 품질 확인 항목을 소개합니다. 사진과 설명은 공종을 이해하기 위한 예시입니다.</span>
             <Link href="/projects">
-              전체 수행역량 보기 <ArrowUpRight />
+              프로젝트 유형 보기 <ArrowUpRight />
             </Link>
           </div>
         </Reveal>
         <div className="s2-projects-home__rail" ref={projectRail} onScroll={syncProjectScroll}>
           {projectArchive.slice(0, 3).map((project, index) => (
             <Link
-              href="/projects"
+              href={"/projects#" + project.id}
               key={project.id}
               className={`s2-project-card ${index === projectIndex % 3 ? "is-current" : ""}`}
               aria-current={index === projectIndex % 3 ? "true" : undefined}
             >
               <figure>
-                <img src={assetPath(project.thumbnail)} alt={`${project.title} 현장 이미지`} loading="lazy" decoding="async" />
+                <FieldImage src={project.thumbnail} alt={project.title + " 예시"} loading="lazy" decoding="async" />
                 <span>{project.code}</span>
               </figure>
               <div>
@@ -337,18 +350,18 @@ export default function Home() {
       <section className="s2-news-home">
         <Reveal>
           <p>CORPORATE NEWSROOM</p>
-          <h2>공식 안내 및 소식</h2>
-          <span>(주)동성건설의 프로젝트 검토 안내, 안전보건 경영방침 및 법령 고지 소식을 투명하게 전달합니다.</span>
+          <h2>프로젝트 안내</h2>
+          <span>사업 검토에 필요한 자료와 문의 방법, 품질 검토 항목을 확인하세요.</span>
           <Link href="/news">
             뉴스룸 전체보기 <ArrowUpRight />
           </Link>
         </Reveal>
         <div className="s2-news-home__board">
           {corporateNews.map((item) => (
-            <Link href="/news" key={item.id} className="s2-news-home__item">
+            <Link href={"/news#" + item.id} key={item.id} className="s2-news-home__item">
               <div>
                 <span className="s2-news-badge">{item.category}</span>
-                <time>{item.date}</time>
+                {item.date && <time dateTime={item.date}>{item.date}</time>}
               </div>
               <h3>{item.title}</h3>
               <p>{item.summary}</p>
@@ -369,7 +382,7 @@ export default function Home() {
         <div>
           <Link href="/quality">
             <figure>
-              <img src={assetPath("field-03.jpg")} alt="현장 구조물 도면 대조 및 품질·안전 검측 장면" loading="lazy" decoding="async" />
+              <FieldImage src={"field-03.jpg"} alt="현장 구조물 도면 대조 및 품질·안전 검측 장면" loading="lazy" decoding="async" />
             </figure>
             <small>
               <ShieldCheck size={14} aria-hidden="true" /> 01 / QHSE STANDARD
@@ -377,12 +390,12 @@ export default function Home() {
             <h3>품질·안전 경영 시스템</h3>
             <p>단계별 입회 검측(Hold Point)과 현장 중심 안전보건 5대 실행 원칙을 확인합니다.</p>
             <span>
-              View standard <ArrowUpRight />
+              품질 기준 보기 <ArrowUpRight />
             </span>
           </Link>
           <Link href="/contact">
             <figure>
-              <img src={assetPath("field-04.jpg")} alt="스마트 물류 및 산업시설 신축 건축물 전경" loading="lazy" decoding="async" />
+              <FieldImage src={"field-04.jpg"} alt="스마트 물류 및 산업시설 신축 건축물 전경" loading="lazy" decoding="async" />
             </figure>
             <small>
               <Compass size={14} aria-hidden="true" /> 02 / PROJECT INQUIRY
@@ -390,7 +403,7 @@ export default function Home() {
             <h3>프로젝트 사전 기술 문의</h3>
             <p>대지 위치, 공종 범위, 희망 착공 시기 등 검토에 필요한 핵심 정보를 간편하게 정리합니다.</p>
             <span>
-              Start inquiry <ArrowUpRight />
+              문의 초안 작성 <ArrowUpRight />
             </span>
           </Link>
         </div>

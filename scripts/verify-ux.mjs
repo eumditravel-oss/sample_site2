@@ -24,42 +24,43 @@ try {
   for (const size of [{ width: 390, height: 844 }, { width: 844, height: 390 }, { width: 1365, height: 900 }]) {
     await page.setViewportSize(size);
     for (const [route, id] of targets) {
-      await page.goto(`${base}${route}`, { waitUntil: "domcontentloaded" });
+      await page.goto(base + route + "/#" + id, { waitUntil: "load" });
       await checkTarget(page, id, `${size.width}x${size.height} ${route}`);
     }
     console.log(`PASS ${size.width}x${size.height}: five direct section routes and focused headings`);
   }
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto(`${base}/`, { waitUntil: "domcontentloaded" });
+  await page.goto(`${base}/`, { waitUntil: "load" });
   assert.equal(await page.locator(".s2-home-hero__copy a").innerText(), "토목 사업 보기");
   await page.locator(".s2-home-hero__copy a").click();
-  await page.waitForURL("**/business/civil#civil");
+  await page.waitForURL("**/business/civil/#civil");
   await checkTarget(page, "civil", "home CTA");
-  await page.goto(`${base}/business/architecture`, { waitUntil: "domcontentloaded" });
+  await page.goto(`${base}/business/architecture/#architecture`, { waitUntil: "load" });
   await checkTarget(page, "architecture", "initial section");
   await page.locator('.s2-section-nav a[href*="/business/architecture"]').click();
-  await checkTarget(page, "architecture", "same section link");
+  await page.waitForURL("**/business/architecture/");
+  assert.equal(await page.locator(".s2-section-nav--script .is-active").count(),1);
   await page.getByRole("button", { name: "전체 메뉴 열기" }).click();
   await page.locator('.s2-mobile-menu a[href*="/business/field"]').click();
-  await page.waitForURL("**/business/field#field");
+  await page.waitForURL("**/business/field/#field");
   await checkTarget(page, "field", "mobile submenu");
 
   const draft = { organization: "UX_DRAFT_123", manager: "담당자", phone: "01000000000", region: "서울", timing: "협의", details: "테스트 내용" };
   const requestUrls = [];
   page.on("request", request => requestUrls.push(request.url()));
-  await page.goto(`${base}/contact`, { waitUntil: "domcontentloaded" });
+  await page.goto(`${base}/contact`, { waitUntil: "load" });
   for (const [key, value] of Object.entries(draft)) await page.locator(`#${key}`).fill(value);
-  await page.locator("#projectType").selectOption({ label: "건축" });
+  await page.locator("#projectType").selectOption({ index:2 });
   await page.getByLabel("개인정보 처리 안내를 확인했습니다.", { exact: false }).check();
   await page.getByRole("link", { name: "개인정보 처리 안내 보기" }).scrollIntoViewIfNeeded();
   const before = await page.evaluate(() => window.scrollY);
   await page.getByRole("link", { name: "개인정보 처리 안내 보기" }).click();
-  await page.waitForURL("**/privacy");
+  await page.waitForURL("**/privacy/");
   assert.ok(!page.url().includes(draft.organization), "draft must not appear in privacy URL");
   await page.goBack();
-  await page.waitForURL("**/contact");
+  await page.waitForURL("**/contact/");
   for (const [key, value] of Object.entries(draft)) assert.equal(await page.locator(`#${key}`).inputValue(), value, `${key} survives navigation`);
-  assert.equal(await page.locator("#projectType").inputValue(), "건축");
+  assert.equal(await page.locator("#projectType").inputValue(), "건축사업 (업무·산업·근린·리모델링)");
   assert.equal(await page.locator("#inquiry-agreement").isChecked(), true, "unchanged consent survives navigation");
   await page.waitForTimeout(150);
   assert.ok(Math.abs((await page.evaluate(() => window.scrollY)) - before) < 100, "return preserves form scroll position");
@@ -69,14 +70,14 @@ try {
   await page.getByRole("link", { name: "프로젝트 문의로 이동" }).click();
   assert.equal(await page.locator("#organization").inputValue(), draft.organization, "privacy return link restores draft");
   await page.getByRole("link", { name: "개인정보 처리 안내 보기" }).click();
-  await page.locator('.s2-footer__body nav a[href="/company"]').click();
-  await page.waitForURL("**/company");
+  await page.locator('.s2-footer__body nav a[href$="/company/"]').click();
+  await page.waitForURL("**/company/");
   await page.getByRole("button", { name: "전체 메뉴 열기" }).click();
   await page.locator(".s2-mobile-menu nav > div:last-child > a").click();
-  await page.waitForURL("**/contact");
+  await page.waitForURL("**/contact/");
   await page.waitForFunction(() => window.scrollY < 5);
   assert.equal(await page.locator("#organization").inputValue(), draft.organization, "draft survives other SPA navigation without restoring privacy scroll");
-  await page.reload({ waitUntil: "domcontentloaded" });
+  await page.reload({ waitUntil: "load" });
   assert.equal(await page.locator("#organization").inputValue(), "", "refresh clears the draft");
   assert.equal(await page.locator("#inquiry-agreement").isChecked(), false, "refresh clears consent");
   await page.close();
@@ -88,7 +89,7 @@ try {
       Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: async (text) => { window.testClipboardCalls.push(text); if (reject) throw new Error("test denial"); } } });
     }, rejectCopy);
     const form = await context.newPage();
-    await form.goto(`${base}/contact`, { waitUntil: "domcontentloaded" });
+    await form.goto(`${base}/contact`, { waitUntil: "load" });
     await form.getByRole("button", { name: "문의 내용 복사" }).click();
     assert.ok((await form.locator(".s2-inquiry-form output").innerText()).includes("복사할 내용이 없습니다"), "empty draft is not copied");
     assert.equal(await form.evaluate(() => window.testClipboardCalls.length), 0);
@@ -100,19 +101,20 @@ try {
     assert.equal(copies.length, 1, "copy occurs only on explicit action");
     assert.ok(copies[0].includes(`회사명: ${draft.organization}`) && !copies[0].includes("담당자:"), "partial copy contains entered fields only");
     for (const [key, value] of Object.entries(draft)) await form.locator(`#${key}`).fill(value);
-    await form.locator("#projectType").selectOption({ label: "토목" });
+    await form.locator("#projectType").selectOption({ index:1 });
     await form.locator("#inquiry-agreement").check();
-    await form.getByRole("button", { name: "이메일 문의 작성" }).click();
+    await form.locator("#details").fill("공사 내역 ".repeat(85));
+    await form.getByRole("button", { name: "이메일 문의 초안 열기" }).click();
     const submitMessage = await form.locator(".s2-inquiry-form output").innerText();
     assert.equal(await form.evaluate(() => window.testClipboardCalls.length), 1, "opening email does not copy automatically");
-    assert.ok(submitMessage.includes("직접 보내"), "does not claim the email was sent");
+    assert.ok(submitMessage.includes("길어") && await form.locator("#draft-text").isVisible(), "does not claim the email was sent");
     assert.equal(await form.locator("#organization").inputValue(), draft.organization, "draft remains after submitting");
     await context.close();
   }
   const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
   for (const width of [320, 344, 390, 430, 760]) {
     await mobile.setViewportSize({ width, height: 844 });
-    await mobile.goto(`${base}/contact`, { waitUntil: "domcontentloaded" });
+    await mobile.goto(`${base}/contact`, { waitUntil: "load" });
     const breaks = await mobile.locator(".s2-contact-page__intro h2").evaluate(el => {
       const result = [];
       for (const node of el.childNodes) {

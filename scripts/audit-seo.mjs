@@ -1,33 +1,228 @@
-import { existsSync, readFileSync } from "node:fs";
+import assert from "node:assert/strict";
+import fs from "node:fs";
 import path from "node:path";
+import { gzipSync } from "node:zlib";
+import { createServer } from "vite";
 
-const dist = path.resolve("dist/public");
-if (!existsSync(path.join(dist, "index.html"))) {
-  console.error("dist/public 이 없습니다. 먼저 pnpm build 를 실행해 주세요.");
-  process.exit(1);
-}
-
-const checkFiles = ["sitemap.xml", "rss.xml", "robots.txt", "404.html", "og.png", "favicon.png"];
-for (const f of checkFiles) {
-  if (!existsSync(path.join(dist, f))) {
-    throw new Error(`필수 SEO 산출물 누락: dist/public/${f}`);
+const folder = path.resolve("dist/public");
+const read = name => fs.readFileSync(path.join(folder, name), "utf8");
+const exists = name => fs.existsSync(path.join(folder, name));
+assert.ok(exists("index.html"), "Build the site before running the audit.");
+const vite = await createServer({
+  server: { middlewareMode: true, hmr: false, ws: false },
+  appType: "custom",
+  mode: "production",
+});
+const [seo, { company }] = await Promise.all([
+  vite.ssrLoadModule("/src/config/seo.ts"),
+  vite.ssrLoadModule("/src/config/company.ts"),
+]).finally(() => vite.close());
+const { seoPages, seoAliases, indexableRoutes, seoForPath, siteUrl, seoConfig } = seo;
+const published = new URL(siteUrl);
+const routes = Object.keys({ ...seoPages, ...seoAliases });
+const defined = Array.from(
+  fs.readFileSync("client/src/App.tsx", "utf8").matchAll(/<Route path="([^"]+)"/g),
+  m => m[1]
+).filter(p => p !== "/404");
+assert.deepEqual(defined.sort(), [...routes].sort(), "App routes and generated static routes must agree");
+const home = read("index.html");
+const base = home.match(/<script type="module"[^>]*src="([^"]*\/)assets\/[^"]+"/)?.[1];
+assert.ok(base && base.startsWith("/"), "Missing build base");
+assert.ok(
+  base === published.pathname || (base === "/" && process.env.GITHUB_ACTIONS !== "true"),
+  "Build path differs from published base"
+);
+const relativeToBuild = value => {
+  const url = new URL(value, "https://build.invalid");
+  const prefix = url.host === "build.invalid" ? base : published.pathname;
+  assert.ok(
+    url.host === "build.invalid" || url.origin === published.origin,
+    "Unexpected external resource " + value
+  );
+  assert.ok(url.pathname.startsWith(prefix), "Path outside project " + value);
+  return url.pathname.slice(prefix.length);
+};
+const escape = s =>
+  s.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+const pages = new Map(),
+  titles = new Set(),
+  descriptions = new Set(),
+  linked = new Set();
+let links = 0,
+  images = 0;
+for (const route of routes) {
+  const expected = seoForPath(route);
+  const page = (route === "/" ? "" : route.slice(1) + "/") + "index.html";
+  const html = read(page);
+  pages.set(page, html);
+  const head = html.split("</head>")[0];
+  const match = (re, value) =>
+    assert.deepEqual(
+      Array.from(head.matchAll(re), item => item[1]),
+      [value],
+      route + " " + re
+    );
+  match(/<title>([^<]*)<\/title>/g, escape(expected.pageTitle));
+  match(/<meta name="description" content="([^"]*)"/g, escape(expected.description));
+  match(/<meta name="robots" content="([^"]*)"/g, expected.robots);
+  match(/<link rel="canonical" href="([^"]+)"/g, expected.url);
+  match(/<link rel="alternate" hreflang="ko" href="([^"]+)"/g, expected.url);
+  match(/<meta property="og:url" content="([^"]*)"/g, expected.url);
+  match(/<meta property="og:title" content="([^"]*)"/g, escape(expected.pageTitle));
+  match(/<meta property="og:image" content="([^"]*)"/g, expected.ogImageUrl);
+  match(/<meta name="twitter:image" content="([^"]*)"/g, expected.ogImageUrl);
+  assert.ok(head.includes('lang="ko"') && !/maximum-scale|user-scalable\s*=\s*no/i.test(head));
+  assert.ok(
+    head.includes("Content-Security-Policy") && head.includes("form-action 'none'"),
+    "Missing static form safeguard"
+  );
+  assert.ok(html.includes("<main") && html.includes('id="main-content"'), route + " missing main");
+  const headings = [...html.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/g)];
+  assert.equal(headings.length, 1, route + " H1 count");
+  assert.equal(headings[0][1].replace(/<[^>]*>|\s/g, ""), escape(expected.heading).replace(/\s/g, ""), route);
+  assert.ok(
+    html.length > 1500 && !/010-0000-0000|서울특별시 ○○구|%BASE_URL%|undefined\/images\//.test(html),
+    route
+  );
+  if (!seoAliases[route]) {
+    assert.ok(
+      !titles.has(expected.pageTitle) && !descriptions.has(expected.description),
+      route + " duplicate metadata"
+    );
+    titles.add(expected.pageTitle);
+    descriptions.add(expected.description);
+  }
+  const ids = Array.from(html.matchAll(/\sid="([^"]+)"/g), m => m[1]);
+  assert.equal(new Set(ids).size, ids.length, route + " repeated DOM id");
+  const data = JSON.parse(
+    head.match(/<script id="seo-structured-data" type="application\/ld\+json">([^<]+)<\/script>/)?.[1] ?? "{}"
+  );
+  assert.equal(data["@context"], "https://schema.org");
+  const graph = data["@graph"];
+  const get = type => graph.find(node => node["@type"] === type);
+  assert.equal(get("WebSite")?.url, siteUrl, route);
+  assert.equal(get("WebPage")?.url, expected.url, route);
+  assert.equal(get("WebPage")?.description, expected.description, route);
+  const organization = get("GeneralContractor") ?? get("Organization");
+  assert.equal(
+    Boolean(organization),
+    company.identityVerified && Boolean(company.legalName),
+    "Publish approved identity only"
+  );
+  if (organization) {
+    assert.equal(organization.name, company.name);
+    assert.ok(!organization.founder && exists(relativeToBuild(organization.logo)));
+    assert.equal(organization.address?.streetAddress ?? null, company.address);
+  }
+  const trail = get("BreadcrumbList")?.itemListElement;
+  if (expected.canonicalPath === "/") assert.equal(trail, undefined);
+  else {
+    assert.ok(
+      trail?.length >= 2 && trail[0].item === siteUrl && trail.at(-1).item === expected.url,
+      "Incorrect breadcrumb " + route
+    );
+    trail.forEach((p, i) => {
+      assert.equal(p.position, i + 1);
+      assert.ok(exists(relativeToBuild(p.item) + "index.html"));
+    });
+  }
+  for (const [img] of html.matchAll(/<img\b[^>]*>/g)) {
+    assert.ok(
+      /\salt="/.test(img) && /\swidth=/.test(img) && /\sheight=/.test(img),
+      route + " missing image dimensions or alt " + img
+    );
+    images++;
+  }
+  for (const [, value] of html.matchAll(/<(?:img|script|link)\s[^>]*?\s?(?:src|href)="([^"]+)"/g)) {
+    const file = relativeToBuild(value);
+    assert.ok(exists(file), route + " missing " + file);
+  }
+  for (const [, srcset] of html.matchAll(/\s(?:srcSet|imagesrcset)="([^"]+)"/gi)) {
+    for (const entry of srcset.split(","))
+      assert.ok(exists(relativeToBuild(entry.trim().split(/\s/)[0])), "Missing srcset variant " + entry);
+  }
+  for (const [, href] of html.matchAll(/<a\s[^>]*?\bhref="([^"]+)"/g)) {
+    if (/^(?:tel:|mailto:)/.test(href)) continue;
+    if (href.startsWith("https:") && new URL(href).origin !== published.origin) continue;
+    const link = new URL(href, "https://build.invalid" + base + page.replace(/index\.html$/, ""));
+    const target = relativeToBuild(link.href);
+    const file = target + (target.endsWith("/") || !target ? "index.html" : "");
+    assert.ok(exists(file) && fs.statSync(path.join(folder, file)).isFile(), route + " broken link " + href);
+    if (link.hash)
+      assert.ok(read(file).includes('id="' + link.hash.slice(1) + '"'), route + " missing anchor " + href);
+    linked.add(file);
+    links++;
   }
 }
-
-const sitemap = readFileSync(path.join(dist, "sitemap.xml"), "utf8");
-const urls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
-console.log(`=== (주)동성건설 SEO 산출물 감사 결과 ===`);
-console.log(`- sitemap.xml 수록 URL: ${urls.length}개`);
-console.log(`- rss.xml 생성 완료: O`);
-console.log(`- robots.txt 생성 완료: O`);
-
-const routes = ["", "company", "business", "projects", "quality", "news", "contact", "privacy", "terms", "email-policy"];
-for (const r of routes) {
-  const htmlPath = r ? path.join(dist, r, "index.html") : path.join(dist, "index.html");
-  const html = readFileSync(htmlPath, "utf8");
-  const title = html.match(/<title>([^<]*)<\/title>/)?.[1] ?? "";
-  const desc = html.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? "";
-  const robots = html.match(/<meta name="robots" content="([^"]*)"/)?.[1] ?? "";
-  const h1Count = [...html.matchAll(/<h1[\s>]/g)].length;
-  console.log(`  [/${r}] H1=${h1Count} | Title(${title.length}자) | Desc(${desc.length}자) | Robots=${robots}`);
+for (const page of pages.keys())
+  if (!seoAliases["/" + page.replace(/\/?index\.html$/, "")])
+    assert.ok(linked.has(page), "No internal link to " + page);
+for (const key of ["privacy", "terms", "email-policy"]) {
+  const html = read(key + "/index.html");
+  assert.ok(
+    html.includes('name="robots" content="noindex,follow"') && home.includes('href="' + base + key + '/"'),
+    "Missing legal link " + key
+  );
+  if (!company.policiesApproved)
+    assert.ok(html.includes("정식 문안과 시행일은 업체 확인 중"), "Unapproved policy shown " + key);
 }
+const sitemap = read("sitemap.xml");
+const actual = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g), m => m[1]);
+assert.deepEqual(
+  actual,
+  indexableRoutes().map(route => seoForPath(route).url)
+);
+assert.equal(new Set(actual).size, actual.length);
+const feed = read("rss.xml"),
+  ids = new Set();
+const items = Array.from(feed.matchAll(/<item>([\s\S]+?)<\/item>/g), m => m[1]);
+assert.ok(items.length);
+for (const item of items) {
+  const link = new URL(item.match(/<link>([^<]+)<\/link>/)[1]);
+  const guid = item.match(/<guid[^>]*>([^<]+)<\/guid>/)[1];
+  assert.ok(
+    !ids.has(guid) &&
+      link.hash &&
+      read(relativeToBuild(link.href) + "index.html").includes('id="' + link.hash.slice(1) + '"'),
+    link.href
+  );
+  ids.add(guid);
+}
+assert.ok(read("robots.txt").includes("Sitemap: " + siteUrl + "sitemap.xml"));
+const error = read("404.html");
+assert.ok(
+  error.includes("noindex,follow") &&
+    !error.includes('rel="canonical"') &&
+    !error.includes('type="application/ld+json"')
+);
+const favicon = fs.readFileSync(path.join(folder, "favicon.png"));
+assert.equal(favicon.readUInt32BE(16), 192);
+assert.equal(favicon.readUInt32BE(20), 192);
+assert.ok(exists(seoConfig.ogImage));
+const budget = { js: 115000, css: 18000, html: 22000 };
+const compressed = { js: 0, css: 0, html: Math.max(...Array.from(pages.values(), doc => gzipSync(doc).length)) };
+for (const [, uri] of home.matchAll(/<(?:script|link) [^>]*(?:src|href)="([^"]+\.(?:js|css))"/g)) {
+  const file = relativeToBuild(uri);
+  const text = read(file);
+  const kind = file.split(".").pop();
+  compressed[kind] += gzipSync(text).length;
+  if (kind === "css")
+    for (const [, addr] of text.matchAll(/url\(["']?(\/[^)'"]+)/g))
+      assert.ok(exists(relativeToBuild(addr)), "Missing CSS asset " + addr);
+}
+for (const key of Object.keys(budget))
+  assert.ok(compressed[key] > 0 && compressed[key] <= budget[key], key + " gzip budget " + compressed[key]);
+console.log(
+  "PASS",
+  routes.length,
+  "pages,",
+  links,
+  "links,",
+  images,
+  "images,",
+  actual.length,
+  "sitemap URLs,",
+  items.length,
+  "RSS items. Bytes (gzip)",
+  compressed
+);

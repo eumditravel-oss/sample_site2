@@ -22,7 +22,8 @@ export function usePageMeta(title: string, description: string) {
     document.title = pageTitle;
 
     upsertMeta("name", "description", pageDescription);
-    if (page?.keywordString) upsertMeta("name", "keywords", page.keywordString);
+    if (page) upsertMeta("name", "keywords", page.keywordString);
+    else document.querySelector('meta[name="keywords"]')?.remove();
     upsertMeta("property", "og:locale", seoConfig.locale);
     upsertMeta("property", "og:site_name", seoConfig.siteName);
     upsertMeta("property", "og:title", pageTitle);
@@ -44,6 +45,16 @@ export function usePageMeta(title: string, description: string) {
       canonical.href = page.url;
     } else canonical?.remove();
 
+    let alternate = document.querySelector<HTMLLinkElement>('link[hreflang="ko"]');
+    if (page) {
+      if (!alternate) {
+        alternate = document.createElement("link");
+        alternate.rel = "alternate";
+        alternate.hreflang = "ko";
+        document.head.appendChild(alternate);
+      }
+      alternate.href = page.url;
+    } else alternate?.remove();
     upsertMeta("name", "robots", page ? page.robots : "noindex,follow");
 
     let jsonLd = document.getElementById("seo-structured-data") as HTMLScriptElement | null;

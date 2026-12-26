@@ -26,10 +26,11 @@ async function checkTarget(locator, label) {
 async function openAndCheck(page, label) {
   const button = page.getByRole("button", { name: "전체 메뉴 열기" });
   await checkTarget(button, `${label} open`);
-  assert.equal(await button.getAttribute("aria-controls"), "s2-mobile-menu", `${label}: dialog relationship`);
+  assert.equal(await button.getAttribute("aria-expanded"),"false",label);
   const beforeScroll = await page.evaluate(() => window.scrollY);
   await button.click();
   const menu = page.getByRole("dialog", { name: "전체 메뉴" });
+  assert.equal(await page.locator(".s2-menu-button").getAttribute("aria-controls"),"s2-mobile-menu");
   const menuBox = await menu.boundingBox();
   const viewport = page.viewportSize();
   assert.ok(menuBox && Math.abs(menuBox.width - viewport.width) <= 1 && Math.abs(menuBox.height - viewport.height) <= 1, `${label}: menu bounds ${JSON.stringify(menuBox)}`);
@@ -62,13 +63,13 @@ try {
   for (const size of sizes) {
     await page.setViewportSize(size);
     for (const route of routes) {
-      await page.goto(`${base}${route}`, { waitUntil: "domcontentloaded" });
+      await page.goto(`${base}${route}`, { waitUntil: "load" });
       await page.locator(".s2-header").waitFor();
       await noPageOverflow(page, `${size.width}x${size.height} ${route}`);
     }
     for (const scenario of ["home-top", "home-scrolled", "contact"]) {
-      await page.goto(`${base}${scenario === "contact" ? "/contact" : "/"}`, { waitUntil: "domcontentloaded" });
-      if (scenario === "home-scrolled") await page.evaluate(() => window.scrollTo(0, 500));
+      await page.goto(`${base}${scenario === "contact" ? "/contact" : "/"}`, { waitUntil: "load" });
+      if (scenario === "home-scrolled") await page.evaluate(() => window.scrollTo({top:500,behavior:"instant"}));
       await openAndCheck(page, `${size.width}x${size.height} ${scenario}`);
     }
     console.log(`PASS ${size.width}x${size.height}: ${routes.length} pages and three menu states`);
@@ -78,7 +79,7 @@ try {
   for (const size of quick ? [] : [{ width: 344, height: 844 }, { width: 768, height: 1024 }, { width: 884, height: 1024 }, { width: 844, height: 390 }]) {
     await page.setViewportSize(size);
     for (const route of subroutes) {
-      await page.goto(`${base}${route}`, { waitUntil: "domcontentloaded" });
+      await page.goto(`${base}${route}`, { waitUntil: "load" });
       await noPageOverflow(page, `${size.width}x${size.height} ${route}`);
       await openAndCheck(page, `${size.width}x${size.height} ${route}`);
     }
@@ -86,7 +87,7 @@ try {
   }
 
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto(`${base}/`, { waitUntil: "domcontentloaded" });
+  await page.goto(`${base}/`, { waitUntil: "load" });
   // Mobile taps need not focus buttons before click; focus must still return to the trigger.
   await page.evaluate(() => {
     document.activeElement?.blur();
@@ -95,7 +96,7 @@ try {
   await page.getByRole("dialog", { name: "전체 메뉴" }).waitFor();
   await page.keyboard.press("Escape");
   assert.equal(await page.evaluate(() => document.activeElement === document.querySelector(".s2-menu-button")), true, "focus returns to trigger even when opening did not focus it");
-  await page.goto(`${base}/contact`, { waitUntil: "domcontentloaded" });
+  await page.goto(`${base}/contact`, { waitUntil: "load" });
   await page.locator("#organization").fill("테스트 회사");
   for (const width of [768, 344, 390]) {
     await page.setViewportSize({ width, height: 844 });
@@ -121,13 +122,14 @@ try {
   assert.equal(await page.locator("#root").evaluate(el => el.inert), false, "navigation restores background");
   assert.equal(await page.locator("#organization").inputValue(), "테스트 회사", "same-page navigation retains the form");
 
-  await page.goto(`${base}/`, { waitUntil: "domcontentloaded" });
+  await page.goto(`${base}/`, { waitUntil: "load" });
   for (const locator of [".s2-home-hero__controls button", ".s2-projects-home__controls button", ".s2-footer__body nav a"]) {
     for (const item of await page.locator(locator).all()) await checkTarget(item, locator);
   }
   const previousSlide = await page.locator(".s2-home-hero__controls b").textContent();
   await page.getByRole("button", { name: "다음 슬라이드" }).click();
   assert.notEqual(await page.locator(".s2-home-hero__controls b").textContent(), previousSlide, "next slide works");
+  await page.getByRole("button", {name:"슬라이드 자동 재생",exact:true}).click();
   await page.getByRole("button", { name: "슬라이드 자동 재생 일시정지" }).click();
   assert.equal(await page.getByRole("button", { name: "슬라이드 자동 재생" }).getAttribute("aria-pressed"), "true", "pause works");
   const previousProject = await page.locator(".s2-projects-home__controls b").textContent();
@@ -138,12 +140,12 @@ try {
   assert.ok(titles.every(title => title.scroll <= title.width + 1), `card headings wrap: ${JSON.stringify(titles)}`);
   await page.getByRole("button", { name: "전체 메뉴 열기" }).click();
   await page.locator(".s2-mobile-menu nav > div:first-child > a").click();
-  await page.waitForURL("**/company");
+  await page.waitForURL("**/company/");
   assert.equal(await page.locator("#root").evaluate(el => el.inert), false, "different-page navigation restores background");
-  await page.goto(`${base}/`, { waitUntil: "domcontentloaded" });
+  await page.goto(`${base}/`, { waitUntil: "load" });
   await page.getByRole("button", { name: "전체 메뉴 열기" }).click();
   await page.setViewportSize({ width: 1101, height: 844 });
-  await page.waitForFunction(() => document.querySelector(".s2-mobile-menu").hidden);
+  await page.waitForFunction(() => !document.querySelector(".s2-mobile-menu"));
   assert.equal(await page.locator("#root").evaluate(el => el.inert), false, "desktop resize restores background");
   await noPageOverflow(page, "1101px desktop breakpoint");
   console.log("PASS focus trapping, menu navigation, 1101px transition, touch targets, card wrapping, carousel, form fonts and resize retention");

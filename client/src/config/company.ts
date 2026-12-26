@@ -1,4 +1,12 @@
+// This constant also keeps unapproved long-form policy drafts out of the browser bundle.
+export const policiesApproved = false as boolean;
+
 export const company = {
+  // Set these only after checking the company identity, content and policy texts.
+  identityVerified: false as boolean,
+  policiesApproved,
+  contentApproved: false as boolean,
+  mediaApproved: false as boolean,
   name: "(주)동성건설",
   legalName: "주식회사 동성건설",
   nameEn: "DONGSEONG CONSTRUCTION CO., LTD.",
@@ -9,11 +17,16 @@ export const company = {
   fax: null as string | null,
   email: null as string | null,
   address: null as string | null,
-  hours: "평일 09:00 – 18:00 (토·일·공휴일 휴무 / 세부 운영시간 업체 확정 후 고시)",
+  hours: "운영시간 확인 중",
+  serviceRegion: "시공 가능 지역 확인 중",
+  retentionNotice: null as string | null,
   privacyOfficer: null as string | null,
-  privacyDepartment: "경영관리부 (담당자 정보 확인 후 고시)",
-  policyEffectiveDate: "2026년 11월 17일",
-  copyright: `© ${new Date().getFullYear()} DONGSEONG CONSTRUCTION CO., LTD. ALL RIGHTS RESERVED.`,
+  privacyDepartment: "담당 부서 확인 중",
+  policyEffectiveDate: null as string | null,
+  copyright: `© 2026 DONGSEONG CONSTRUCTION CO., LTD. ALL RIGHTS RESERVED.`,
 } as const;
 
+export const businessDisplayName = company.identityVerified
+  ? company.legalName + " (" + company.name + ")"
+  : company.name + " · 업체 확인 중";
 export const hasPublishedContact = Boolean(company.phone || company.email || company.address);

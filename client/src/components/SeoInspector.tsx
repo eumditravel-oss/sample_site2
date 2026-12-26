@@ -1,3 +1,4 @@
+import { savePreference } from "./InspectorLoader";
 import { seoConfig, seoForPath } from "@/config/seo";
 import { CheckCircle2, Copy, ExternalLink, SearchCheck, TriangleAlert, X } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -16,28 +17,13 @@ type AuditState = {
   schemaTypes: string[];
 };
 
-const STORAGE_KEY = "agy-seo-inspector-s2";
 
 export function SeoInspector() {
   const [location] = useLocation();
-  const [enabled, setEnabled] = useState(false);
+  const [enabled, setEnabled] = useState(true);
   const [copiedLabel, setCopiedLabel] = useState("");
   const [audit, setAudit] = useState<AuditState | null>(null);
 
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const params = new URLSearchParams(window.location.search);
-    const param = params.get("seo");
-    if (param === "1" || param === "check" || param === "manage") {
-      window.sessionStorage.setItem(STORAGE_KEY, "1");
-      setEnabled(true);
-    } else if (param === "0" || param === "off") {
-      window.sessionStorage.removeItem(STORAGE_KEY);
-      setEnabled(false);
-    } else if (window.sessionStorage.getItem(STORAGE_KEY) === "1") {
-      setEnabled(true);
-    }
-  }, [location]);
 
   useEffect(() => {
     if (!enabled || typeof document === "undefined") return;
@@ -73,10 +59,10 @@ export function SeoInspector() {
 
   const pageMeta = seoForPath(location);
   const closePanel = () => {
-    window.sessionStorage.removeItem(STORAGE_KEY);
+    savePreference(false);
     const url = new URL(window.location.href);
     url.searchParams.delete("seo");
-    window.history.replaceState({}, "", url.toString());
+    window.history.replaceState(window.history.state, "", url.toString());
     setEnabled(false);
   };
 
@@ -98,19 +84,20 @@ export function SeoInspector() {
     { label: `본문 H1 유일성 (${audit?.h1Count ?? 0}개)`, ok: audit?.h1Count === 1 },
     { label: `이미지 alt 속성 누락 (${audit?.missingAltCount ?? 0}건)`, ok: (audit?.missingAltCount ?? 0) === 0 },
     { label: `표준 Canonical URL 지정`, ok: Boolean(audit?.canonical) },
-    { label: `구조화 데이터 (${audit?.schemaTypes.length ?? 0}종)`, ok: (audit?.schemaTypes.length ?? 0) >= 3 },
+    { label: `구조화 데이터 (${audit?.schemaTypes.length ?? 0}종)`, ok: Boolean(audit?.schemaTypes.includes("WebSite") && audit.schemaTypes.includes("WebPage")) },
   ];
 
   const baseFeed = seoConfig.siteUrl;
 
   return createPortal(
     <aside
+      className="seo-inspector"
       aria-label="SEO 실시간 관리 및 진단 패널"
       style={{
         position: "fixed",
         right: "18px",
         bottom: "18px",
-        zIndex: 9999,
+        zIndex: 95,
         width: "min(410px, calc(100vw - 28px))",
         maxHeight: "min(82vh, 720px)",
         overflowY: "auto",
@@ -192,11 +179,12 @@ export function SeoInspector() {
           <strong style={{ display: "block", marginBottom: "8px", color: "#e6cfa8", fontSize: "12px" }}>
             검색엔진(네이버·구글) 제출 파일 관리
           </strong>
+          {new URL(baseFeed).pathname !== "/" && <p>현재 경로는 하위 폴더입니다. 크롤러는 호스트 루트의 robots.txt를 읽습니다.</p>}
           <div style={{ display: "grid", gap: "6px" }}>
             {[
               { name: "sitemap.xml (사이트맵)", file: "sitemap.xml" },
               { name: "rss.xml (네이버 RSS 피드)", file: "rss.xml" },
-              { name: "robots.txt (크롤러 규칙)", file: "robots.txt" },
+              { name: "robots.txt (루트 배포용)", file: "robots.txt" },
             ].map((feed) => {
               const fullUrl = `${baseFeed}${feed.file}`;
               return (

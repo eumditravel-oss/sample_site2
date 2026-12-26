@@ -1,11 +1,16 @@
+import { PolicyPreview } from "@/components/PolicyPreview";
 import { LegalSubNav, SiteFrame } from "@/components/SiteShell";
-import { company } from "@/config/company";
+import { company, policiesApproved } from "@/config/company";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { ArrowUpRight, MailWarning } from "lucide-react";
 import { Link } from "wouter";
 
 export default function EmailPolicy() {
-  usePageMeta("이메일무단수집거부", "정보통신망법에 따른 (주)동성건설 웹사이트 이메일 주소 무단수집 거부 고지");
+  usePageMeta("이메일무단수집거부", "이메일 주소 사용 안내");
+  return policiesApproved && company.policyEffectiveDate ? <ApprovedText /> : <PolicyPreview index={2} />;
+}
+
+function ApprovedText() {
   return (
     <SiteFrame>
       <section className="s2-legal-page">

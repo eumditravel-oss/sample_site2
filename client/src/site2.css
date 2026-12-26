@@ -46,7 +46,7 @@ html::-webkit-scrollbar-thumb:hover {
 body {
   background: var(--s2-paper);
   color: var(--s2-ink);
-  font-family: "Noto Sans KR", "IBM Plex Sans KR", sans-serif;
+  font-family: "DS Text", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
 }
 
 body::selection {
@@ -295,6 +295,7 @@ body::selection {
 }
 
 .s2-menu-button {
+  flex: none;
   display: none;
   width: 48px;
   height: 48px;
@@ -484,7 +485,7 @@ body::selection {
 
 .s2-footer__body nav a {
   min-width: 44px;
-  min-height: 40px;
+  min-height: 44px;
   display: inline-flex;
   align-items: center;
   color: rgba(255, 255, 255, .84);
@@ -562,8 +563,8 @@ body::selection {
   display: flex;
   flex-wrap: wrap;
   gap: 8px 18px;
-  color: rgba(255, 255, 255, .44);
-  font-size: 11px;
+  color: #b2b5c3;
+  font-size: 12px;
 }
 
 /* Home hero carousel */
@@ -574,7 +575,7 @@ body::selection {
   overflow: hidden;
   background: var(--s2-ink-deep);
   color: #fff;
-  touch-action: pan-y;
+  touch-action: pan-y pinch-zoom;
 }
 
 .s2-home-hero__media,
@@ -610,6 +611,9 @@ body::selection {
   left: max(48px, calc((100% - 1380px) / 2));
   max-width: 840px;
   transform: translateY(-42%);
+}
+
+.s2-home-hero__copy[data-animated="true"] {
   animation: s2-copy-in var(--motion-hero) var(--ease-out) both;
 }
 
@@ -666,7 +670,7 @@ body::selection {
   background: rgba(14, 16, 29, .32);
   backdrop-filter: blur(8px);
   color: #fff;
-  font: 700 13px "Noto Sans KR", sans-serif;
+  font: 700 13px "DS Text", "Malgun Gothic", sans-serif;
   transition: background var(--motion-fast), color var(--motion-fast), border-color var(--motion-fast);
 }
 
@@ -830,7 +834,7 @@ body::selection {
 .s2-system-card > small {
   display: block;
   margin-top: 28px;
-  color: #8b8f9e;
+  color: #5f6373;
   font: 700 10px Montserrat, sans-serif;
   letter-spacing: .1em;
 }
@@ -914,7 +918,7 @@ body::selection {
 .s2-project-card {
   min-width: 0;
   color: var(--s2-ink);
-  opacity: .86;
+  opacity: 1;
   transition: opacity var(--motion-base), transform var(--motion-base) var(--ease-out);
 }
 
@@ -1085,13 +1089,15 @@ body::selection {
   isolation: isolate;
 }
 
-.s2-business-home__grid > a::before,
+.s2-business-home__grid > a > img,
 .s2-business-home__grid > a::after {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -2;
-  background: var(--area-image) center/cover;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
   transform: scale(1.02);
   transition: transform var(--motion-slow) var(--ease-out), filter var(--motion-base);
 }
@@ -1102,7 +1108,7 @@ body::selection {
   transition: background var(--motion-base);
 }
 
-.s2-business-home__grid > a:hover::before {
+.s2-business-home__grid > a:hover > img {
   transform: scale(1.075);
 }
 
@@ -1361,7 +1367,10 @@ body::selection {
 /* Full-width subpage system */
 .s2-page-hero {
   position: relative;
-  height: 540px;
+  min-height: 500px;
+  display: flex;
+  align-items: flex-end;
+  padding: 146px max(48px, calc((100% - 1380px) / 2)) 64px;
   overflow: hidden;
   background: var(--s2-ink-deep);
   color: #fff;
@@ -1385,10 +1394,8 @@ body::selection {
 }
 
 .s2-page-hero__copy {
-  position: absolute;
+  position: relative;
   z-index: 2;
-  bottom: 74px;
-  left: max(48px, calc((100% - 1380px) / 2));
   display: grid;
   grid-template-columns: 74px 1fr;
   align-items: end;
@@ -1444,7 +1451,8 @@ body::selection {
 }
 
 .s2-section-nav a {
-  min-width: 220px;
+  min-height: 50px;
+  min-width: min(220px, 25%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1461,7 +1469,7 @@ body::selection {
 }
 
 .s2-section-nav a span {
-  color: #9e9a91;
+  color: #6c685e;
   font: 800 10px Montserrat, sans-serif;
 }
 
@@ -2113,7 +2121,7 @@ body::selection {
 
 .s2-quality-page > div p {
   margin-top: 76px;
-  color: #8b8f9e;
+  color: #5f6373;
   font: 800 10px Montserrat, sans-serif;
   letter-spacing: .13em;
 }
@@ -2656,7 +2664,7 @@ body::selection {
 
 .s2-legal-page > p:first-child {
   color: var(--s2-rust);
-  font: 800 11px Montserrat, "Noto Sans KR", sans-serif;
+  font: 800 11px Montserrat, "DS Text", "Malgun Gothic", sans-serif;
   letter-spacing: .16em;
 }
 
@@ -2889,15 +2897,19 @@ body::selection {
 }
 
 /* Motion primitives */
-.s2-reveal {
+.s2-reveal.is-waiting {
   opacity: 0;
   transform: translateY(28px);
   transition: opacity var(--motion-slow) var(--ease-out), transform var(--motion-slow) var(--ease-out);
 }
 
-.s2-reveal.is-visible {
+.s2-reveal.is-visible, .s2-reveal:focus-within {
   opacity: 1;
   transform: translateY(0);
+}
+
+@media (min-width: 1101px) and (max-width: 1150px) {
+  .s2-header .s2-brand { width: 220px; }
 }
 
 @media (max-width: 1100px) {
@@ -2978,7 +2990,7 @@ body::selection {
   .s2-mobile-menu > nav > div > a small {
     align-self: center;
     color: rgba(255, 255, 255, .58);
-    font: 500 12px "Noto Sans KR", sans-serif;
+    font: 500 12px "DS Text", "Malgun Gothic", sans-serif;
   }
   .s2-mobile-menu > nav > div > div {
     grid-column: 2;
@@ -3194,12 +3206,11 @@ body::selection {
   }
 
   .s2-page-hero {
-    height: 440px;
+    min-height: 340px;
+    padding: 112px 20px 42px;
   }
   .s2-page-hero__copy {
-    right: 20px;
-    bottom: 44px;
-    left: 20px;
+    width: 100%;
     grid-template-columns: 44px 1fr;
   }
   .s2-page-hero__copy > span {
@@ -3494,3 +3505,52 @@ body::selection {
     transform: none;
   }
 }
+
+.s2-footer__copyright small { font-size: 12px; }
+.s2-home-hero__media picture { pointer-events:none; }
+.s2-mobile-menu nav [aria-current] { font-weight: 800; color: var(--s2-gold-soft); }
+.s2-news-article, .s2-project-index__grid article { scroll-margin-top: 120px; }
+.s2-site :is(input:not([type=checkbox]), select, textarea) { font-size:16px; min-height:44px; max-width:100%; }
+.s2-project-card > div small { color: #515567; }
+.s2-inquiry-form, .s2-inquiry-form > *, .s2-business-landing > *, .s2-contact-page__intro { min-width:0; overflow-wrap:anywhere; }
+@media(max-width:760px){
+  .s2-home-hero__veil { background: linear-gradient(90deg,rgba(8,13,29,.72),rgba(8,13,29,.38)),linear-gradient(0deg,rgba(14,16,29,.54),transparent 72%); }
+  .s2-home-hero__copy > span { font-size:15px; color: #fff; }
+  .s2-contact-page__intro h2 { font-size:clamp(23px,6.8vw,34px); word-break:keep-all; }
+}
+
+.s2-news-article__head { scroll-margin-top: 118px; }
+.s2-page-hero__copy { max-width: min(100%, 1050px); }
+.s2-page-hero__copy h1 {word-break:keep-all;line-height:1.22;}
+.s2-page-hero__copy > p { overflow-wrap:anywhere; }
+.s2-page-hero__copy strong { max-width: 54ch; line-height: 1.7; color: #f1f3f8; }
+
+.s2-footer__policy-links a, .s2-business-landing a, .s2-project-card-cta, .s2-news-article h3 button,
+.s2-governance-section__head a, .s2-inquiry-form__agreement a, .s2-inquiry-form__agreement label { min-height:44px; }
+.s2-site main :is(input,select,textarea,button,a) { scroll-margin-block: 115px 24px; }
+.s2-contact-info dd a, .s2-footer dd a { overflow-wrap:anywhere; text-decoration:underline; }
+.s2-page-hero__copy, .s2-header__inner .s2-brand { min-width:0; }
+.s2-header__inner .s2-brand { max-width:calc(100% - 56px); }
+@media (max-width:760px) { .s2-site main :is(input,select,textarea,button,a) { scroll-margin-top:86px; } }
+
+.s2-system-home__intro a, .s2-projects-home__header a, .s2-news-home > div:first-child a { min-height:44px; }
+
+@media (max-width:1100px) { .s2-page-hero__mark { display:none; } }
+@media (max-height:520px) and (orientation:landscape) {
+  .s2-page-hero { min-height:clamp(244px,76svh,354px); padding:102px 30px 26px; }
+  .s2-page-hero__copy { grid-template-columns:48px minmax(0,1fr); }
+  .s2-page-hero__copy > span { font-size:28px; }
+  .s2-page-hero__copy h1 { margin-top:8px; font-size:clamp(26px,4vw,36px); }
+  .s2-page-hero__copy strong { margin-top:10px; font-size:14px; }
+  .s2-home-hero { min-height:410px; }
+  .s2-home-hero__copy { top:104px; left:30px; right:30px; max-width:680px; transform:none; }
+  .s2-home-hero__copy[data-animated=true] { animation:none; }
+  .s2-home-hero__copy h1 { margin-top:10px; font-size:clamp(28px,4.3vw,44px); }
+  .s2-home-hero__copy > span { margin-top:12px; line-height:1.55; font-size:14px; }
+  .s2-home-hero__copy > a { margin-top:16px; width:182px; height:46px; }
+  .s2-home-hero__controls { right:24px; bottom:20px; gap:8px; }
+  .s2-home-hero__controls button { height:44px; width:44px; }
+  .s2-home-hero__progress { width:50px; }
+  .s2-home-hero__scroll { display:none; }
+}
+@media(max-height:520px) and (max-width:660px) and (orientation:landscape) { .s2-home-hero { min-height:444px; } }
