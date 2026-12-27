@@ -506,9 +506,56 @@ try {
   );
   await go(blocked, "?seo=1");
   await blocked.locator(".seo-inspector").waitFor();
+  await blocked.locator(menuOpen).click();
+  await blocked.locator(menu).waitFor();
+  assert.ok(await blocked.locator(".seo-inspector").isHidden(), "Inspector hidden behind the menu");
+  await blocked.keyboard.press("Escape");
+  await blocked.locator(menu).waitFor({ state: "detached" });
+  assert.ok(await blocked.locator(".seo-inspector").isVisible(), "Inspector restored after closing the menu");
   await go(blocked);
   await checkMenu(blocked, "Storage blocked");
   await blocked.close();
+  // Check the compatibility path independently of the browser's native dialog support.
+  const legacy = await browser.newPage({ ...options, viewport: { width: 280, height: 653 } });
+  monitor(legacy);
+  await legacy.addInitScript(() => {
+    Reflect.deleteProperty(Object, "hasOwn");
+    Reflect.deleteProperty(HTMLElement.prototype, "inert");
+    if (window.HTMLDialogElement) {
+      Reflect.deleteProperty(HTMLDialogElement.prototype, "showModal");
+      Reflect.deleteProperty(HTMLDialogElement.prototype, "close");
+    }
+  });
+  const checkNarrow = async () => {
+    await legacy.waitForFunction(() => document.documentElement.dataset.siteReady);
+    assert.equal(await legacy.locator(".site-retry").count(), 0);
+    assert.ok(await legacy.evaluate(() => document.documentElement.scrollWidth <= 281), "280px layout");
+  };
+  const checkFallback = async (trigger, panel) => {
+    await trigger.focus();
+    await trigger.click();
+    await panel.waitFor();
+    await visibleInViewport(panel.locator("button").first());
+    assert.equal(await legacy.locator("#root").getAttribute("aria-hidden"), "true");
+    await legacy.evaluate(() => document.querySelector("main a[href]")?.focus());
+    assert.ok(await panel.evaluate((el) => el.contains(document.activeElement)), "Focus stays inside overlay");
+    await legacy.keyboard.press("Escape");
+    await panel.waitFor({ state: "detached" });
+    assert.ok(await trigger.evaluate((el) => document.activeElement === el), "Focus restored");
+    assert.equal(await legacy.locator("#root[aria-hidden], #root[inert]").count(), 0);
+    assert.ok(await legacy.evaluate(() => !document.body.style.overflow && !document.documentElement.style.overflow));
+  };
+  await go(legacy);
+  await checkNarrow();
+  await checkFallback(legacy.locator(menuOpen), legacy.locator(menu));
+  await go(legacy, formPath);
+  await checkNarrow();
+  // Inputs stay disabled until the form's first effect has run after hydration.
+  const legacyInput = legacy.locator(firstInput);
+  await legacyInput.fill("화면 검사", { timeout: 10000 });
+  assert.equal(await legacyInput.inputValue(), "화면 검사");
+  await legacy.close();
+  console.log("PASS narrow layout and missing Object.hasOwn, inert and native dialog APIs");
   await verifyRecovery({ browser, options, go, base, siteUrl, firstInput, formPath, newsPage, breakpoint, nextSlide });
   assert.deepEqual(errors, [], "Unexpected browser or network errors");
   console.log("PASS blocked session storage and zero browser errors");

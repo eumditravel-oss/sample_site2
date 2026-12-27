@@ -2931,6 +2931,10 @@ body::selection {
     justify-content: space-between;
     gap: 16px;
   }
+  .s2-mobile-menu__top .s2-brand {
+    flex-shrink: 1;
+    min-width: 0;
+  }
   .s2-mobile-menu__top button {
     width: 48px;
     height: 48px;

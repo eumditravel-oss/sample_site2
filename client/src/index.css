@@ -1,15 +1,23 @@
-@import "tailwindcss" source(none);
+/* Keep the reset usable before CSS cascade layers were supported. */
+@import "tailwindcss/preflight.css";
 @import "./fonts.css";
 
-
-@layer base {
-  *, *::before, *::after { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
-  body { margin: 0; min-width: 320px; }
-  button, input, textarea, select { font: inherit; }
-  button, a { -webkit-tap-highlight-color: transparent; }
-  img { display: block; max-width: 100%; }
+/* Browsers without ::backdrop discard the entire selector list in Preflight. */
+@supports not selector(dialog::backdrop) {
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    border: 0 solid;
+  }
 }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; }
+button, input, textarea, select { font: inherit; }
+button, a { -webkit-tap-highlight-color: transparent; }
+img { display: block; max-width: 100%; }
 
 .site-retry { padding: 12vh 6vw; text-align: center; }
 .site-retry h1 { font-size: 1.6rem; font-weight: 700; }
@@ -24,9 +32,7 @@
 .draft-fallback textarea { display:block; min-width:0; overflow-wrap:anywhere; }
 
 .seo-inspector button { min-height:44px; min-width:44px; }
-/* Keep the layout viewport from reserving a scrollbar behind the menu on rotation. */
-html:has(body > .s2-mobile-menu) { overflow:hidden; }
-body:has(#root[inert]) .seo-inspector { display:none; }
+#root[inert] ~ .seo-inspector { display:none; }
 
 .load-recovery { padding: 12px max(5%, 20px); font-size: 15px; line-height: 1.6; color: #15324c; background: #eaf3fa; word-break: keep-all; }
 .load-recovery button { display: inline-block; min-height: 44px; color: #0a4071; text-decoration: underline; font-weight: 700; padding-inline: 8px; }

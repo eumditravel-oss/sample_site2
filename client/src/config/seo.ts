@@ -174,8 +174,8 @@ export const seoAliases: Record<string, string> = {
 
 export function seoForPath(path: string) {
   const normalized = path.split(/[?#]/, 1)[0].replace(/\/+$/, "") || "/";
-  const canonicalPath = Object.hasOwn(seoAliases, normalized) ? seoAliases[normalized] : normalized;
-  const page = Object.hasOwn(seoPages, canonicalPath) ? seoPages[canonicalPath] : null;
+  const canonicalPath = Object.prototype.hasOwnProperty.call(seoAliases, normalized) ? seoAliases[normalized] : normalized;
+  const page = Object.prototype.hasOwnProperty.call(seoPages, canonicalPath) ? seoPages[canonicalPath] : null;
   if (!page) return null;
   const isAlias = normalized !== canonicalPath;
   const url = canonicalPath === "/" ? siteUrl : `${siteUrl}${canonicalPath.slice(1)}/`;
