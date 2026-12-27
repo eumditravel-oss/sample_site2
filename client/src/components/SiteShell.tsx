@@ -287,7 +287,7 @@ export function SiteFooter() {
     <footer className="s2-footer">
       <div className="s2-footer__cta">
         <figure>
-          <FieldImage sizes="100vw" src="field-01.jpg" alt="광역 도로 및 교량 기반시설 토목 시공 전경" loading="lazy" decoding="async" />
+          <FieldImage previewFirst sizes="100vw" src="field-01.jpg" alt="광역 도로 및 교량 기반시설 토목 시공 전경" loading="lazy" decoding="async" />
         </figure>
         <div>
           <p>PROJECT CONSULTATION</p>

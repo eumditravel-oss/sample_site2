@@ -263,7 +263,7 @@ export default function Home() {
         </Reveal>
         <div className="s2-business-home__grid">
           <Link href="/business/civil#civil">
-            <FieldImage src="field-01.jpg" alt="" sizes="(max-width: 760px) 100vw, 35vw" />
+            <FieldImage previewFirst src="field-01.jpg" alt="" sizes="(max-width: 760px) 100vw, 35vw" />
             <span>01 / DIVISION</span>
             <HardHat />
             <h3>CIVIL</h3>
@@ -274,7 +274,7 @@ export default function Home() {
             </b>
           </Link>
           <Link href="/business/architecture#architecture">
-            <FieldImage src="field-02.jpg" alt="" sizes="(max-width: 760px) 100vw, 35vw" />
+            <FieldImage previewFirst src="field-02.jpg" alt="" sizes="(max-width: 760px) 100vw, 35vw" />
             <span>02 / DIVISION</span>
             <Building2 />
             <h3>ARCHITECTURE</h3>
@@ -285,7 +285,7 @@ export default function Home() {
             </b>
           </Link>
           <Link href="/business/field#field">
-            <FieldImage src="field-05.jpg" alt="" sizes="(max-width: 760px) 100vw, 35vw" />
+            <FieldImage previewFirst src="field-05.jpg" alt="" sizes="(max-width: 760px) 100vw, 35vw" />
             <span>03 / DIVISION</span>
             <Factory />
             <h3>INFRA &amp; EXTERIOR</h3>
@@ -320,7 +320,7 @@ export default function Home() {
               aria-current={index === projectIndex % 3 ? "true" : undefined}
             >
               <figure>
-                <FieldImage src={project.thumbnail} alt={project.title + " 예시"} loading="lazy" decoding="async" />
+                <FieldImage previewFirst src={project.thumbnail} alt={project.title + " 예시"} loading="lazy" decoding="async" />
                 <span>{project.code}</span>
               </figure>
               <div>
@@ -382,7 +382,7 @@ export default function Home() {
         <div>
           <Link href="/quality">
             <figure>
-              <FieldImage src={"field-03.jpg"} alt="현장 구조물 도면 대조 및 품질·안전 검측 장면" loading="lazy" decoding="async" />
+              <FieldImage previewFirst src={"field-03.jpg"} alt="현장 구조물 도면 대조 및 품질·안전 검측 장면" loading="lazy" decoding="async" />
             </figure>
             <small>
               <ShieldCheck size={14} aria-hidden="true" /> 01 / QHSE STANDARD
@@ -395,7 +395,7 @@ export default function Home() {
           </Link>
           <Link href="/contact">
             <figure>
-              <FieldImage src={"field-04.jpg"} alt="스마트 물류 및 산업시설 신축 건축물 전경" loading="lazy" decoding="async" />
+              <FieldImage previewFirst src={"field-04.jpg"} alt="스마트 물류 및 산업시설 신축 건축물 전경" loading="lazy" decoding="async" />
             </figure>
             <small>
               <Compass size={14} aria-hidden="true" /> 02 / PROJECT INQUIRY

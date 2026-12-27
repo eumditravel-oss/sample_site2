@@ -6,10 +6,11 @@ type PhotoProps = Omit<ImgHTMLAttributes<HTMLImageElement>, "srcSet" | "src"> & 
   src: string;
   alt: string;
   hero?: boolean;
+  previewFirst?: boolean;
 };
 
 // Keep the photo's intrinsic dimensions in the static HTML, even without JavaScript.
-export function FieldImage({ src, alt, hero, sizes, loading, ...props }: PhotoProps) {
+export function FieldImage({ src, alt, hero, sizes, loading, previewFirst, ...props }: PhotoProps) {
   const key = src.replace(/^\/+/, "") as keyof typeof imageSizes;
   const photo = imageSizes[key];
   if (!photo) throw new Error("Missing photo variant. Run scripts/media/encode.cjs for " + key);
@@ -32,16 +33,37 @@ export function FieldImage({ src, alt, hero, sizes, loading, ...props }: PhotoPr
     // The first image may already have failed before React hydrated.
     if (ref.current) recover(ref.current);
   }, [src, retry]);
+  // Browsers without native lazy loading fetch every srcset at page load.
+  // Keep a real, small image in HTML for readers without scripts.
+  const [nearby, setNearby] = useState(false);
+  const preview = previewFirst && !hero && loading !== "eager" && !nearby && !retry;
+  useEffect(() => {
+    const node = ref.current;
+    if (!preview || !node) return;
+    if ("loading" in HTMLImageElement.prototype || !window.IntersectionObserver) {
+      setNearby(true);
+      return;
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        observer.disconnect();
+        setNearby(true);
+      }
+    }, { rootMargin: "900px" });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [preview]);
   const image = (
     <img
       ref={ref}
       key={retry?.webp}
       onError={(event) => recover(event.currentTarget)}
-      src={variant(retry?.webp ?? 800)}
+      src={variant(retry?.webp ?? (preview ? 480 : 800))}
       width={photo.width}
       height={photo.height}
-      srcSet={retry?.webp ? undefined : photo.widths.map(w => variant(w) + " " + w + "w").join(", ")}
-      sizes={sizes ?? (hero ? "100vw" : "(max-width: 760px) 94vw, (max-width: 1100px) 60vw, 480px")}
+      srcSet={preview || retry?.webp ? undefined : photo.widths.map(w => variant(w) + " " + w + "w").join(", ")}
+      sizes={preview ? undefined : sizes ?? (hero ? "100vw" : "(max-width: 760px) 94vw, (max-width: 1100px) 60vw, 480px")}
+      fetchPriority={previewFirst ? "low" : undefined}
       loading={loading ?? (hero ? "eager" : "lazy")}
       decoding="async"
       alt={alt}

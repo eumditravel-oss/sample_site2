@@ -3,33 +3,42 @@ import { useEffect, useState } from "react";
 export function useArticleAnchor(posts: ReadonlyArray<{ id: string }>) {
   const [ready, setReady] = useState(false);
   const [openId, setOpenId] = useState(posts[0]?.id ?? "");
+  const [anchorId, setAnchorId] = useState("");
+
   useEffect(() => {
     setReady(true);
-    let frame = 0;
     function follow() {
       const id = window.location.hash.slice(1);
       if (!id) {
+        setAnchorId("");
         setOpenId(posts[0]?.id ?? "");
         return;
       }
       if (!posts.some(post => post.id === id)) return;
       setOpenId(id);
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        const article = document.getElementById(id);
-        article?.scrollIntoView({ block: "start", behavior: "instant" });
-        article?.querySelector("button")?.focus({ preventScroll: true });
-      });
+      setAnchorId(id);
     }
     follow();
     window.addEventListener("hashchange", follow);
     return () => {
-      cancelAnimationFrame(frame);
       window.removeEventListener("hashchange", follow);
     };
   }, [posts]);
 
+  // Move focus only after the open article and its enabled button have committed.
+  useEffect(() => {
+    if (!ready || !anchorId || anchorId !== openId) return;
+    const frame = requestAnimationFrame(() => {
+      if (window.location.hash.slice(1) !== anchorId) return;
+      const article = document.getElementById(anchorId);
+      article?.scrollIntoView({ block: "start", behavior: "instant" });
+      article?.querySelector("button")?.focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [anchorId, openId, ready]);
+
   function toggle(id: string) {
+    setAnchorId("");
     setOpenId(id);
     const url = new URL(window.location.href);
     url.hash = id;
