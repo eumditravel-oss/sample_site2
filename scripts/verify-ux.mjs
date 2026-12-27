@@ -51,7 +51,7 @@ try {
   await page.goto(`${base}/contact`, { waitUntil: "load" });
   for (const [key, value] of Object.entries(draft)) await page.locator(`#${key}`).fill(value);
   await page.locator("#projectType").selectOption({ index:2 });
-  await page.getByLabel("개인정보 처리 안내를 확인했습니다.", { exact: false }).check();
+  await page.getByRole("checkbox", { name: /실제 개인정보를 입력하지 않았으며, 미리보기임을 확인했습니다/ }).check();
   await page.getByRole("link", { name: "개인정보 처리 안내 보기" }).scrollIntoViewIfNeeded();
   const before = await page.evaluate(() => window.scrollY);
   await page.getByRole("link", { name: "개인정보 처리 안내 보기" }).click();
@@ -104,10 +104,11 @@ try {
     await form.locator("#projectType").selectOption({ index:1 });
     await form.locator("#inquiry-agreement").check();
     await form.locator("#details").fill("공사 내역 ".repeat(85));
-    await form.getByRole("button", { name: "이메일 문의 초안 열기" }).click();
+    assert.equal(await form.locator("main form").getAttribute("data-delivery"), "preview");
+    await form.getByRole("button", { name: "작성 내용 미리보기" }).click();
     const submitMessage = await form.locator(".s2-inquiry-form output").innerText();
-    assert.equal(await form.evaluate(() => window.testClipboardCalls.length), 1, "opening email does not copy automatically");
-    assert.ok(submitMessage.includes("길어") && await form.locator("#draft-text").isVisible(), "does not claim the email was sent");
+    assert.equal(await form.evaluate(() => window.testClipboardCalls.length), 1, "preview requires a separate action to copy");
+    assert.ok(submitMessage.includes("전송되지 않습니다") && await form.locator("#draft-text").isVisible(), "does not claim the email was sent");
     assert.equal(await form.locator("#organization").inputValue(), draft.organization, "draft remains after submitting");
     await context.close();
   }

@@ -8,7 +8,7 @@ import { createServer as createViteServer } from "vite";
 // Run after a GitHub Pages build (GITHUB_ACTIONS=true). CHROME_BIN is optional.
 const vite = await createViteServer({ server: { middlewareMode: true, hmr: false, ws: false }, appType: "custom", mode: "production" });
 const { seoPages, seoAliases, seoForPath, indexableRoutes, siteUrl } = await vite.ssrLoadModule("/src/config/seo.ts");
-const { company } = await vite.ssrLoadModule("/src/config/company.ts");
+const { company, isLive } = await vite.ssrLoadModule("/src/config/company.ts");
 await vite.close();
 const routes = [...Object.keys(seoPages), ...Object.keys(seoAliases)];
 const source = await readFile("client/src/App.tsx", "utf8");
@@ -74,7 +74,7 @@ try {
 
   const robotsResponse = await fetch(`${base}robots.txt`);
   assert.equal(robotsResponse.status, 200, "robots.txt returns HTTP 200");
-  assert.ok((await robotsResponse.text()).includes(`Sitemap: ${siteUrl}sitemap.xml`), "robots.txt references sitemap.xml");
+  assert.equal((await robotsResponse.text()).includes(`Sitemap: ${siteUrl}sitemap.xml`), isLive, "sitemap announcement matches mode");
 
   const faviconResponse = await fetch(`${base}favicon.png`);
   assert.equal(faviconResponse.status, 200, "favicon returns HTTP 200");
@@ -150,7 +150,7 @@ try {
   await page.getByRole("button", { name: "전체 메뉴 열기" }).click();
   await page.locator(".s2-mobile-menu nav > div:nth-child(2) > a").click();
   await page.waitForURL("**/sample_site2/business/");
-  await page.waitForFunction(() => document.title.startsWith("사업영역"));
+  await page.waitForFunction(title => document.title === title, seoForPath("/business").pageTitle);
   assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"), seoForPath("/business").url, "client navigation updates canonical");
   assert.equal(await page.locator('meta[property="og:url"]').getAttribute("content"), seoForPath("/business").url, "client navigation updates social URL");
   await page.goto(`${base}business/civil/`, { waitUntil: "load" });
@@ -160,7 +160,7 @@ try {
   assert.equal(await page.locator('meta[name="robots"]').getAttribute("content"), "noindex,follow");
   await page.getByRole("link", { name: "메인으로 돌아가기" }).click();
   await page.waitForFunction(title => document.title === title, seoForPath("/").pageTitle);
-  assert.ok((await page.locator('meta[name="robots"]').getAttribute("content"))?.startsWith("index,follow"), "client navigation restores indexing after 404");
+  assert.equal(await page.locator('meta[name="robots"]').getAttribute("content"),seoForPath("/").robots,"404 recovery matches current publication mode");
   assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"), siteUrl);
 
   // Verify built-in ?seo=1 management inspector opens cleanly

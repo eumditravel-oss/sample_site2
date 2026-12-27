@@ -1,0 +1,164 @@
+.s2-inquiry-form {
+  --draft-ink: #252521;
+  --draft-accent: #833d24;
+  --draft-bg: #f6f3ee;
+}
+/* Contact mode is visible before the visitor types. */
+form[data-delivery] {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+form[data-delivery] > .draft-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 18px;
+  background: var(--draft-bg);
+  color: var(--draft-ink);
+  padding: clamp(16px, 2vw, 22px);
+  border-left: 3px solid var(--draft-accent);
+}
+form[data-delivery] .draft-status > div {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+form[data-delivery] .draft-status strong {
+  display: block;
+  color: var(--draft-ink);
+  font-weight: 800;
+  font-size: 17px;
+}
+form[data-delivery] .draft-status span {
+  display: block;
+  margin-block-start: 4px;
+  font-size: 15px;
+}
+form[data-delivery] .draft-status .use-example {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  color: var(--draft-accent);
+  border: 1px solid currentColor;
+  padding: 8px 13px;
+  min-width: 44px;
+  min-height: 44px;
+  line-height: 1.45;
+  background: white;
+  font-weight: 700;
+  font-size: 15px;
+}
+form[data-delivery] .use-example:hover {
+  background: var(--draft-accent);
+  color: white;
+}
+form[data-delivery] .use-example:focus-visible {
+  outline: 3px solid var(--draft-ink);
+  outline-offset: 3px;
+}
+form[data-delivery] output.delivery-result:empty {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+form[data-delivery] output.delivery-result {
+  display: block;
+  grid-column: 1/-1;
+  padding: 14px 16px;
+  scroll-margin-block: 125px;
+  background: var(--draft-bg);
+  color: var(--draft-ink);
+  font-size: 16px;
+  line-height: 1.65;
+}
+form[data-delivery] output.delivery-result strong {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+form[data-delivery] .draft-fallback {
+  margin-top: 0;
+}
+form[data-delivery] .draft-fallback textarea {
+  font-size: 16px;
+  line-height: 1.7;
+}
+form[data-delivery] button[type="submit"]:disabled {
+  cursor: wait;
+}
+form[data-delivery] :is(input, textarea, select) {
+  scroll-margin-block: 118px;
+}
+footer dd,
+.s2-contact-info dd,
+.sj-floating__info {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+footer dd a,
+.direct-contact,
+.s2-contact-info a[href^="tel:"],
+.s2-contact-info a[href^="mailto:"] {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 520px) {
+  form[data-delivery] .draft-status .use-example {
+    width: 100%;
+  }
+  .sj-consult-form__actions > button {
+    flex: 1 1 100%;
+  }
+}
+
+form[data-delivery] :is(input, textarea)::placeholder {
+  color: #5c687b;
+  opacity: 1;
+}
+form[data-delivery] :is(.draft-status, .delivery-result, label, .draft-tools p) {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+form[data-delivery] .draft-fallback textarea {
+  max-height: min(55svh, 30rem);
+  min-height: 9rem;
+  resize: vertical;
+}
+form[data-delivery] .draft-status .use-example:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+form[data-delivery] .draft-status .use-example:focus-visible {
+  outline-offset: 3px;
+}
+form[data-delivery] input[type="checkbox"] {
+  accent-color: var(--draft-accent);
+}
+form[data-delivery] :is(button, a):focus-visible {
+  outline: 3px solid var(--draft-accent);
+  outline-offset: 3px;
+}
+form[data-delivery] :is(input, select, textarea):focus-visible {
+  outline: 2px solid var(--draft-accent);
+  outline-offset: 1px;
+}
+.s2-footer__copyright span {
+  font-size: 14px;
+  line-height: 1.6;
+  word-break: keep-all;
+}
+.s2-footer__cta h2 span {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}

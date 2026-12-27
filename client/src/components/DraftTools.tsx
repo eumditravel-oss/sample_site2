@@ -23,7 +23,7 @@ type DraftToolsProps = {
   text: string;
   hasData: boolean;
   onClear: () => void;
-  announce: (message: string) => void;
+  announce: (message: string, scroll?: boolean) => void;
 };
 
 export function DraftTools({ text, hasData, onClear, announce }: DraftToolsProps) {
@@ -56,7 +56,7 @@ export function DraftTools({ text, hasData, onClear, announce }: DraftToolsProps
             const form = event.currentTarget.form;
             form?.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input,textarea").forEach(field => field.setCustomValidity(""));
             onClear();
-            announce("이 탭의 입력 내용을 모두 지웠습니다. 기기에 저장한 파일과 클립보드는 유지됩니다.");
+            announce("이 탭의 입력 내용을 모두 지웠습니다. 기기에 저장한 파일과 클립보드는 유지됩니다.", false);
             form?.querySelector<HTMLInputElement>("input:not([type=hidden])")?.focus();
           }}
         >입력 내용 지우기</button>

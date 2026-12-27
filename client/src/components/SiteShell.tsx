@@ -1,6 +1,6 @@
 import { moveDialogFocus } from "@/lib/dialogFocus";
 import { InspectorLoader } from "@/components/InspectorLoader";
-import { company, businessDisplayName } from "@/config/company";
+import { company, businessDisplayName, isLive } from "@/config/company";
 import { assetPath } from "@/lib/assets";
 import { FieldImage } from "@/components/FieldImage";
 import { ArrowUp, ArrowUpRight, ChevronDown, Menu, X } from "lucide-react";
@@ -310,7 +310,7 @@ export function SiteFooter() {
             토목·건축·외부 인프라 프로젝트의 초기 여건 검토부터 시공·품질 관리까지, 현장의 기준을 끝까지 지키는 파트너가 되겠습니다.
           </span>
           <Link href="/contact">
-            프로젝트 문의 <ArrowUpRight />
+            {isLive ? "프로젝트 문의" : "프로젝트 문의 미리보기"} <ArrowUpRight />
           </Link>
         </div>
       </div>
@@ -327,26 +327,15 @@ export function SiteFooter() {
             <dt>COMPANY</dt>
             <dd>{businessDisplayName}</dd>
           </div>
-          {company.identityVerified && <div>
-            <dt>CEO / REG.</dt>
-            <dd>
-              대표자: {company.ceo ?? "업체 확인 후 고시"} · 사업자등록번호: {company.businessNumber ?? "확인 후 고시"}
-            </dd>
-          </div>}
-          {company.licenseInfo && <div>
-            <dt>LICENSE</dt>
-            <dd>{company.licenseInfo}</dd>
-          </div>}
-          <div>
-            <dt>CONTACT</dt>
-            <dd>
-              {company.phone ? <a href={"tel:" + company.phone.replace(/[^+\d]/g, "")}>{company.phone}</a> : "전화번호 확인 중"} · {company.email ? <a href={"mailto:" + company.email}>{company.email}</a> : "이메일 확인 중"}
-            </dd>
-          </div>
-          <div>
-            <dt>OFFICE</dt>
-            <dd>{company.address ?? "주소 확인 중"}</dd>
-          </div>
+          {company.ceo && <div><dt>CEO</dt><dd>{company.ceo}</dd></div>}
+          {company.businessNumber && <div><dt>REG.</dt><dd>{company.businessNumber}</dd></div>}
+          {company.licenseInfo && <div><dt>LICENSE</dt><dd>{company.licenseInfo}</dd></div>}
+          {company.phone && <div><dt>PHONE</dt><dd><a href={"tel:" + company.phone.replace(/[^+\d]/g, "")}>{company.phone}</a></dd></div>}
+          {company.fax && <div><dt>FAX</dt><dd>{company.fax}</dd></div>}
+          {company.email && <div><dt>EMAIL</dt><dd><a href={"mailto:" + company.email}>{company.email}</a></dd></div>}
+          {isLive && <div><dt>AREA</dt><dd>{company.serviceRegion}</dd></div>}
+          {company.address && <div><dt>OFFICE</dt><dd>{company.address}</dd></div>}
+          {!isLive && <div><dt>CONTACT</dt><dd>시안에서는 문의를 받지 않습니다.</dd></div>}
         </dl>
 
         <nav aria-label="하단 바로가기">
@@ -376,7 +365,7 @@ export function SiteFooter() {
         </div>
         <div className="s2-footer__copyright">
           <small>{company.copyright}</small>
-          {(!company.identityVerified || !company.contentApproved || !company.mediaApproved) && <span>업체 확인용 시안입니다. 상호·사진·사업 범위 및 연락처는 검토 중입니다.</span>}
+          {!isLive && <span>업체 확인용 시안입니다. 실제 문의는 접수되지 않습니다.</span>}
         </div>
       </div>
     </footer>

@@ -86,17 +86,13 @@ export default function Company() {
               <dd>토목사업 (도로·교량·부지조성) / 건축사업 (업무·산업·근린시설) / 외부인프라 (부대토목·외구·보강)</dd>
             </div>
             <div>
-              <dt>수행 거버넌스</dt>
-              <dd>사전 도서 검토 · 공정 인터페이스 통합관리 · Hold-Point 품질검측 · 현장 안전보건 최우선 원칙</dd>
+              <dt>업무 절차</dt>
+              <dd>도면 사전 검토 · 공정 간 일정 조율 · 필수 단계별 품질 검사 · 현장 안전관리</dd>
             </div>
-            <div>
-              <dt>대표자 / 등록번호</dt>
-              <dd>대표자: {company.ceo ?? "공식 서류 확인 후 고시"} · 사업자등록번호: {company.businessNumber ?? "확인 후 고시"}</dd>
-            </div>
-            <div>
-              <dt>본사 소재지</dt>
-              <dd>{company.address ?? "본사 도로명 주소 확인 후 고시 예정"}</dd>
-            </div>
+            {company.ceo && <div><dt>대표자</dt><dd>{company.ceo}</dd></div>}
+            {company.businessNumber && <div><dt>사업자등록번호</dt><dd>{company.businessNumber}</dd></div>}
+            {company.licenseInfo && <div><dt>건설업 등록</dt><dd>{company.licenseInfo}</dd></div>}
+            {company.address && <div><dt>본사 소재지</dt><dd>{company.address}</dd></div>}
           </dl>
         </Reveal>
       </section>

@@ -2,15 +2,18 @@ import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile, readdir, unlink } from "node:fs/promises";
 import path from "node:path";
 import React from "react";
+import { launchIssues, verifyPublication } from "./publication.mjs";
 import { renderToString } from "react-dom/server";
 import { createServer } from "vite";
 
 const output = path.resolve("dist/public");
-const template = await readFile(path.join(output, "index.html"), "utf8");
+const template = (await readFile(path.join(output, "index.html"), "utf8"))
+  .replace(/<meta name="robots" content="noindex,follow"\s*\/?>/, "");
 const recovery = (await readFile("scripts/recover-static.js", "utf8")).replaceAll("\r\n", "\n").trim();
 const recoveryHash = createHash("sha256").update(recovery).digest("base64");
 const server = await createServer({
   server: { middlewareMode: true, hmr: false, ws: false },
+  optimizeDeps: { noDiscovery: true, include: [] },
   appType: "custom",
   mode: "production",
 });
@@ -28,6 +31,11 @@ try {
     server.ssrLoadModule("/src/data/news.ts"),
   ]);
 
+  const { company, isLive } = await server.ssrLoadModule("/src/config/company.ts");
+  if (isLive) {
+    const issues = launchIssues(company, siteUrl);
+    if (issues.length) throw new Error("정식 운영 불가 · " + issues.join(", "));
+  }
   const base = server.config.base.replace(/\/$/, "");
   const routes = [...Object.keys(seoPages), ...Object.keys(seoAliases)];
 
@@ -60,6 +68,7 @@ try {
   }
 
   function verificationTags() {
+    if (!isLive) return "";
     const tags = [];
     if (seoConfig.verification.naver) {
       tags.push(`<meta name="naver-site-verification" content="${escape(seoConfig.verification.naver)}" />`);
@@ -115,13 +124,14 @@ try {
       page ? `<link rel="alternate" hreflang="ko" href="${escape(page.url)}" />` : ""
     );
 
+    html = tag('property="og:type"', page?.socialType ?? "website", html);
     html = tag('property="og:site_name"', seoConfig.siteName, html);
     html = tag('name="author"', seoConfig.siteName, html);
     html = tag('property="og:image:alt"', seoConfig.ogImageAlt, html);
     html = tag('name="twitter:image:alt"', seoConfig.ogImageAlt, html);
     html = html.replace(
       /<link rel="alternate" type="application\/rss\+xml"[^>]*>/,
-      () =>
+      () => !isLive ? "" :
         '<link rel="alternate" type="application/rss+xml" title="' +
         escape(seoConfig.siteName) +
         ' 안내 RSS" href="' +
@@ -210,7 +220,7 @@ try {
     "<description>" + escape(seoForPath("/").description) + "</description>",
     "<language>ko</language>",
     '<atom:link href="' + escape(siteUrl + "rss.xml") + '" rel="self" type="application/rss+xml" />',
-    ...corporateNews.map(post => {
+    ...(isLive ? corporateNews : []).map(post => {
       const url = escape(siteUrl + "news/" + post.slug + "/");
       return [
         "  <item>",
@@ -229,11 +239,12 @@ try {
     "User-agent: *",
     "Allow: /",
     "",
-    "Sitemap: " + siteUrl + "sitemap.xml",
+    ...(isLive ? ["Sitemap: " + siteUrl + "sitemap.xml"] : ["# Preview pages use noindex. Keep them crawlable."]),
     "",
   ];
   await writeFile(path.join(output, "robots.txt"), robots.join("\n"));
 
+  verifyPublication(output, { company, isLive, siteUrl });
   console.log(
     `Generated ${routes.length} route pages, a noindex 404 page, ${indexableRoutes().length} sitemap URLs, rss.xml, and robots.txt.`
   );

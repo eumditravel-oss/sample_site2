@@ -24,6 +24,7 @@ export function usePageMeta(title: string, description: string) {
     upsertMeta("name", "description", pageDescription);
     if (page) upsertMeta("name", "keywords", page.keywordString);
     else document.querySelector('meta[name="keywords"]')?.remove();
+    upsertMeta("property", "og:type", page?.socialType ?? "website");
     upsertMeta("property", "og:locale", seoConfig.locale);
     upsertMeta("property", "og:site_name", seoConfig.siteName);
     upsertMeta("property", "og:title", pageTitle);

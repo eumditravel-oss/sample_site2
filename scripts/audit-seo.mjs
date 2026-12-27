@@ -11,6 +11,7 @@ const exists = name => fs.existsSync(path.join(folder, name));
 assert.ok(exists("index.html"), "Build the site before running the audit.");
 const vite = await createServer({
   server: { middlewareMode: true, hmr: false, ws: false },
+  optimizeDeps: { noDiscovery: true, include: [] },
   appType: "custom",
   mode: "production",
 });
@@ -108,6 +109,7 @@ for (const route of routes) {
   assert.equal(get("WebSite")?.url, siteUrl, route);
   assert.equal(get("WebPage")?.url, expected.url, route);
   assert.equal(get("WebPage")?.description, expected.description, route);
+  assert.ok(head.includes('<meta property="og:type" content="' + expected.socialType + '"'), route + " sharing type");
   const organization = get("GeneralContractor") ?? get("Organization");
   assert.equal(
     Boolean(organization),
@@ -116,8 +118,26 @@ for (const route of routes) {
   );
   if (organization) {
     assert.equal(organization.name, company.name);
+    assert.equal(organization.telephone, company.phone);
+    assert.equal(organization.email, company.email);
+    assert.equal(organization.faxNumber ?? null, company.fax);
+    if (company.fax) assert.ok(html.includes(escape(company.fax)), "Visible fax");
+    assert.equal(organization.areaServed, company.serviceRegion);
+    assert.ok(html.includes(escape(company.serviceRegion)), route+" visible service region");
     assert.ok(!organization.founder && exists(relativeToBuild(organization.logo)));
     assert.equal(organization.address?.streetAddress ?? null, company.address);
+  }
+  const entity = get("WebPage").mainEntity;
+  if (expected.socialType === "article") {
+    assert.equal(entity?.["@type"], "Article");
+    assert.equal(entity?.publisher?.["@id"], organization?.["@id"]);
+  }
+  const isGuide = html.includes("guide-answer");
+  assert.equal(entity?.["@type"] === "Service", Boolean(organization && isGuide), route + " service markup");
+  if (organization && isGuide) {
+    assert.equal(entity.provider["@id"], organization["@id"]);
+    assert.equal(entity.areaServed, organization.areaServed);
+    assert.ok(html.includes(escape(entity.description)), route + " visible service description");
   }
   const trail = get("BreadcrumbList")?.itemListElement;
   if (expected.canonicalPath === "/") assert.equal(trail, undefined);
@@ -181,7 +201,25 @@ assert.equal(new Set(actual).size, actual.length);
 const feed = read("rss.xml"),
   ids = new Set();
 const items = Array.from(feed.matchAll(/<item>([\s\S]+?)<\/item>/g), m => m[1]);
-assert.ok(items.length);
+const posts = [...pages.values()].filter(html => html.includes('"@type":"Article"') &&
+  html.includes('name="robots" content="index,follow,max-image-preview:large'));
+assert.equal(items.length, seoConfig.isLive ? posts.length : 0, "Feed mode");
+if (seoConfig.isLive) {
+  assert.ok(items.length && actual.length > 0 && home.includes('type="application/rss+xml"'), "No public feed");
+} else {
+  assert.equal(actual.length, 0);
+  assert.ok(!home.includes('type="application/rss+xml"'));
+  for (const html of pages.values()) assert.ok(html.includes('name="robots" content="noindex,follow"'));
+}
+// Also verify articles that are deliberately withheld from review feeds.
+for (const html of pages.values()) {
+  const entity = JSON.parse(html.match(/<script id="seo-structured-data"[^>]*>([^<]+)<\/script>/)[1])["@graph"]
+    .find(node => node["@type"] === "WebPage")?.mainEntity;
+  if (entity?.["@type"] !== "Article") continue;
+  const article = html.match(/<article class="reading"[^>]*>([\s\S]*?)<\/article>/)?.[1];
+  assert.ok(article);
+  for (const line of entity.articleBody.split("\n")) assert.ok(article.includes(escape(line)), line);
+}
 for (const item of items) {
   const link = new URL(item.match(/<link>([^<]+)<\/link>/)[1]);
   const guid = item.match(/<guid[^>]*>([^<]+)<\/guid>/)[1];
@@ -198,7 +236,8 @@ for (const item of items) {
   assert.equal(graph.find(node => node["@type"] === "BreadcrumbList").itemListElement.length, 3);
   ids.add(guid);
 }
-assert.ok(read("robots.txt").includes("Sitemap: " + siteUrl + "sitemap.xml"));
+assert.equal(read("robots.txt").includes("Sitemap: " + siteUrl + "sitemap.xml"), seoConfig.isLive);
+assert.ok(!/^Disallow: +\//im.test(read("robots.txt")));
 const error = read("404.html");
 assert.ok(
   error.includes("noindex,follow") &&

@@ -1,6 +1,6 @@
 import { PolicyPreview } from "@/components/PolicyPreview";
 import { LegalSubNav, SiteFrame } from "@/components/SiteShell";
-import { company, policiesApproved } from "@/config/company";
+import { company, policiesApproved, collectionFields, communication, online, retention } from "@/config/company";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { ArrowUpRight, ShieldCheck } from "lucide-react";
 import { Link } from "wouter";
@@ -35,13 +35,12 @@ function ApprovedText() {
             </article>
             <article>
               <span>웹사이트 저장 여부</span>
-              <strong>서버·DB 미저장 (Zero-Storage)</strong>
-              <p>웹사이트 서버 및 브라우저 저장소에 개인정보를 보관하지 않으며 이용자 이메일 초안으로만 전달</p>
+              <strong>{online ? "접수 시 암호화 저장" : "사이트에 저장하지 않음"}</strong>
+              <p>{communication}</p>
             </article>
             <article>
               <span>보유 및 이용기간</span>
-              <strong>문의 검토 완료 시 또는 법정 보존기간</strong>
-              <p>발송된 이메일에 한해 상담 종결 후 지체 없이 파기 (관계 법령 보존 대상 예외)</p>
+              <strong>{retention}</strong>
             </article>
           </div>
         </div>
@@ -62,10 +61,10 @@ function ApprovedText() {
           <article>
             <h2>제2조 (개인정보의 처리 및 보유 기간)</h2>
             <p>
-              ① 본 웹사이트는 정적 웹 호스팅 방식으로 운영되며, [프로젝트 문의] 화면에 입력한 내용은 웹사이트 서버 데이터베이스(DB)나 브라우저 영구저장소(localStorage, 쿠키 등)에 자동 저장되지 않습니다.
+              ① {communication} 복사하거나 저장한 초안은 사용자가 선택한 기기에 남습니다.
             </p>
             <p>
-              ② {company.retentionNotice}
+              ② {retention}
             </p>
           </article>
 
@@ -84,13 +83,13 @@ function ApprovedText() {
                 <tbody>
                   <tr>
                     <td>프로젝트 문의</td>
-                    <td>회사/기관명, 담당자 성명, 연락처(전화번호), 발신 이메일 주소, 프로젝트 종류, 현장 지역, 예상 시기, 문의 내용</td>
-                    <td>이용자가 문의 양식 작성 후 본인의 이메일 프로그램을 통해 직접 전송</td>
+                    <td>{collectionFields}</td>
+                    <td>{online ? "개인정보 처리에 동의한 뒤 접수 버튼으로 직접 전송" : "작성자가 메일 앱 또는 웹메일에서 직접 발송"}</td>
                   </tr>
                   <tr>
                     <td>자동 생성 정보</td>
-                    <td>접속 IP 주소, 브라우저 종류 및 OS 정보, 방문 일시 (웹 호스팅 보안 로그)</td>
-                    <td>정적 웹사이트 접속 시 호스팅 인프라 보안 정책에 의해 자동 생성</td>
+                    <td>아래 호스팅 및 접속 기록 안내에 명시된 항목</td>
+                    <td>웹사이트 이용 시 호스팅 환경에 따라 처리</td>
                   </tr>
                 </tbody>
               </table>
@@ -105,9 +104,9 @@ function ApprovedText() {
           </article>
 
           <article>
-            <h2>제5조 (개인정보 처리의 위탁에 관한 사항)</h2>
+            <h2>제5조 (호스팅과 접속 기록 및 위탁)</h2>
             <p>
-              회사는 원활한 웹사이트 접속 제공을 위해 정적 웹페이지 호스팅 인프라(GitHub Pages)를 이용하고 있으나, 웹사이트 자체에서 이용자 DB를 수집·보관하지 않으므로 별도의 개인정보 처리 위탁 계약을 통한 회원·상담 DB 외부 위탁을 운영하지 않습니다. 향후 온라인 접수 서버 도입 등으로 위탁 업무가 발생할 경우 지체 없이 본 방침을 통해 수탁자와 위탁 업무 내용을 공개하겠습니다.
+              {company.processingNotice}
             </p>
           </article>
 
@@ -115,10 +114,10 @@ function ApprovedText() {
             <h2>제6조 (개인정보의 파기 절차 및 방법)</h2>
             <ul>
               <li>
-                <strong>파기 절차:</strong> 이용자가 이메일로 발송한 문의 내역 중 보유기간이 경과하거나 처리 목적이 달성된 정보는 내부 검토 종료 후 지체 없이 파기 대상 메일로 분류하여 삭제합니다.
+                <strong>파기 절차</strong> 제2조의 보관 기간과 삭제 기준을 적용합니다.
               </li>
               <li>
-                <strong>파기 방법:</strong> 전자적 파일(이메일 본문 및 첨부 도서 등) 형태로 기록된 개인정보는 기록을 재생할 수 없도록 영구 삭제하며, 종이 문서로 출력된 자료는 분쇄기로 분쇄하거나 소각하여 파기합니다.
+                <strong>파기 방법</strong> {online ? "접수함에서는 보관 기간이 끝난 입력 내용과 동의 기록을 삭제합니다." : "담당자가 보관 기한을 확인한 뒤 해당 메일과 첨부 자료를 삭제합니다."} 별도 보관본과 출력물에도 제2조의 기준을 적용합니다.
               </li>
             </ul>
           </article>
@@ -126,7 +125,7 @@ function ApprovedText() {
           <article>
             <h2>제7조 (정보주체와 법정대리인의 권리·의무 및 행사방법)</h2>
             <p>
-              ① 정보주체는 회사에 대해 언제든지 기 발송한 문의 메일 내 개인정보의 열람·정정·삭제·처리정지 요구 등의 권리를 행사할 수 있습니다.
+              ① 정보주체는 회사에 대해 언제든지 전달한 문의의 개인정보의 열람·정정·삭제·처리정지 요구 등의 권리를 행사할 수 있습니다.
             </p>
             <p>
               ② 권리 행사는 「개인정보 보호법」 시행령 제41조 제1항에 따라 서면, 전자우편, 유선 등을 통하여 하실 수 있으며 회사는 본인 여부를 확인한 후 지체 없이 조치하겠습니다.
@@ -137,9 +136,9 @@ function ApprovedText() {
             <h2>제8조 (개인정보의 안전성 확보조치)</h2>
             <p>회사는 개인정보의 안전성 확보를 위해 다음과 같은 기술적·관리적 보호조치를 취하고 있습니다.</p>
             <ul>
-              <li><strong>무서버(Zero-Storage) 아키텍처 적용:</strong> 웹사이트 내 데이터베이스 미운영으로 웹 해킹을 통한 상담 DB 유출 위험 원천 차단</li>
+              <li>{online ? "접수한 문의는 서버에 암호화하여 보관합니다." : "사이트는 문의 양식의 입력값을 수집 서버로 전송하지 않습니다."}</li>
               <li><strong>전송 구간 암호화:</strong> 웹사이트 전 구간 HTTPS(SSL/TLS) 보안 프로토콜 적용</li>
-              <li><strong>관리적 조치:</strong> 문의 수신 이메일 계정에 대한 접근 권한 최소화, 2단계 인증 권장 및 정기 비밀번호 관리</li>
+              <li><strong>관리적 조치:</strong> 문의 접수 채널에 대한 접근 권한 최소화, 2단계 인증 권장 및 정기 비밀번호 관리</li>
             </ul>
           </article>
 
@@ -161,7 +160,7 @@ function ApprovedText() {
                 <tbody>
                   <tr>
                     <th scope="row">개인정보 보호책임자</th>
-                    <td>{company.privacyOfficer ?? "업체 지정 확인 중 (대표자 또는 관리책임자 확정 즉시 고시)"}</td>
+                    <td>{company.privacyOfficer}</td>
                   </tr>
                   <tr>
                     <th scope="row">담당부서</th>
@@ -170,7 +169,7 @@ function ApprovedText() {
                   <tr>
                     <th scope="row">연락처 / 이메일</th>
                     <td>
-                      전화: {company.phone ?? "대표번호 등록 준비 중"} / 이메일: {company.email ?? "대표 이메일 등록 준비 중"}
+                      전화: {company.phone} / 이메일: {company.email}
                     </td>
                   </tr>
                 </tbody>

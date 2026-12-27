@@ -1,6 +1,6 @@
 import { PolicyPreview } from "@/components/PolicyPreview";
 import { LegalSubNav, SiteFrame } from "@/components/SiteShell";
-import { company, policiesApproved } from "@/config/company";
+import { company, policiesApproved, online } from "@/config/company";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { ArrowUpRight } from "lucide-react";
 import { Link } from "wouter";
@@ -26,7 +26,7 @@ function ApprovedText() {
           <article>
             <h2>제1조 (목적)</h2>
             <p>
-              이 약관은 회사가 인터넷 웹사이트를 통해 제공하는 기업정보, 사업영역 안내, 수행역량 아카이브 및 프로젝트 문의 초안 작성 서비스(이하 &ldquo;서비스&rdquo;)를 이용함에 있어 회사와 이용자 간의 권리·의무 및 책임사항을 규정함을 목적으로 합니다.
+              이 약관은 회사가 인터넷 웹사이트를 통해 제공하는 기업정보, 사업영역 안내, 수행역량 아카이브 및 프로젝트 문의 서비스(이하 &ldquo;서비스&rdquo;)를 이용함에 있어 회사와 이용자 간의 권리·의무 및 책임사항을 규정함을 목적으로 합니다.
             </p>
           </article>
 
@@ -43,7 +43,7 @@ function ApprovedText() {
             <ul>
               <li>회사 개요, 경영철학, 토목·건축·외부시설 사업영역 및 품질·안전 기준에 관한 정보 제공</li>
               <li>공종별 시공 관리 체계 및 기업 공식 안내 사항(뉴스룸) 열람</li>
-              <li>온라인 프로젝트 문의를 위한 이용자 이메일 초안 생성 및 문의 내용 정리 기능</li>
+              <li>프로젝트 문의 작성, 복사, 저장 및 {online ? "온라인 접수" : "메일 초안 작성"}</li>
             </ul>
             <p>
               ※ 본 웹사이트는 별도의 회원가입이나 유료 결제 없이 누구나 열람 가능한 기업 홍보·안내 사이트입니다.
@@ -81,7 +81,7 @@ function ApprovedText() {
             <h2>제7조 (면책조항)</h2>
             <p>
               ① 회사는 천재지변, 기간통신사업자 또는 클라우드·호스팅 인프라의 장애 등 불가항력적 사유로 인하여 일시적으로 서비스를 제공할 수 없는 경우 그에 대한 책임을 면합니다.<br />
-              ② 프로젝트 문의 기능은 이용자 기기에 설정된 외부 이메일 프로그램을 호출하는 방식으로 작동하며, 이용자의 이메일 서비스 환경 설정 미비 또는 오발송으로 인해 발생한 지연·누락에 대하여 회사는 책임을 지지 않습니다.
+              ② {online ? "접수번호가 표시되면 문의가 접수됩니다. 접수로 계약이나 현장 방문 일정이 확정되지는 않습니다." : "프로젝트 문의는 작성자가 이메일 프로그램에서 직접 발송하고 보낸편지함에서 전송 상태를 확인해야 합니다."}
             </p>
           </article>
 

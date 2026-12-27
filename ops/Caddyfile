@@ -1,0 +1,51 @@
+# Run from the release directory. Use the approved bare hostname for SITE_HOST.
+# This is the first public proxy. A CDN in front requires a separate trusted proxy review.
+{$SITE_HOST:localhost} {
+	root * ./dist/public
+	encode zstd gzip
+	header {
+		-X-Powered-By
+		-Server
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		X-Frame-Options DENY
+		Content-Security-Policy "frame-ancestors 'none'; base-uri 'none'; object-src 'none'"
+		Permissions-Policy "geolocation=(), microphone=(), camera=(), payment=()"
+		Strict-Transport-Security "max-age=86400"
+	}
+
+	@online {
+		path /api/inquiries
+		expression `"{$SITE_DELIVERY:mail}" == "inbox"`
+	}
+	route {
+		handle @online {
+			request_body {
+				max_size 36864
+			}
+			reverse_proxy 127.0.0.1:{$PORT:8787} {
+				header_up X-Real-IP {remote_host}
+				header_up -Cookie
+				header_up -Authorization
+			}
+		}
+		handle /api/* {
+			header Cache-Control no-store
+			respond 404
+		}
+		handle {
+			@mutable not path /assets/*
+			header @mutable Cache-Control "no-cache"
+			header /assets/* Cache-Control "public, max-age=31536000, immutable"
+			file_server
+		}
+	}
+
+	handle_errors 404 {
+		root * ./dist/public
+		header Cache-Control no-store
+		header X-Robots-Tag noindex
+		rewrite * /404.html
+		file_server
+	}
+}

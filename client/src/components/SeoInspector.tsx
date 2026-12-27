@@ -22,6 +22,7 @@ export function SeoInspector() {
   const [location] = useLocation();
   const [enabled, setEnabled] = useState(true);
   const [copiedLabel, setCopiedLabel] = useState("");
+  const [uncopied, setUncopied] = useState("");
   const [audit, setAudit] = useState<AuditState | null>(null);
 
 
@@ -66,12 +67,14 @@ export function SeoInspector() {
   };
 
   const copyUrl = async (url: string, label: string) => {
+    setUncopied("");
     try {
       await navigator.clipboard.writeText(url);
       setCopiedLabel(label);
       window.setTimeout(() => setCopiedLabel(""), 1600);
     } catch {
       setCopiedLabel("");
+      setUncopied(url);
     }
   };
 
@@ -98,6 +101,7 @@ export function SeoInspector() {
         bottom: "18px",
         zIndex: 95,
         width: "min(410px, calc(100vw - 28px))",
+        overflowWrap: "anywhere",
         maxHeight: "min(82vh, 720px)",
         overflowY: "auto",
         background: "#111526",
@@ -136,7 +140,7 @@ export function SeoInspector() {
         </button>
       </div>
 
-      <div style={{ padding: "16px", display: "grid", gap: "14px" }}>
+      <div style={{ padding: "16px", display: "grid", gridTemplateColumns:"minmax(0, 1fr)", gap: "14px" }}>
         {/* 검색결과(SERP) 미리보기 */}
         <div style={{ background: "#fff", color: "#1e293b", padding: "12px 14px", borderRadius: "6px" }}>
           <div style={{ fontSize: "11px", color: "#64748b", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
@@ -153,7 +157,7 @@ export function SeoInspector() {
         {/* 실시간 진단 항목 */}
         <div style={{ background: "rgba(255,255,255,0.05)", padding: "12px 14px", borderRadius: "6px" }}>
           <strong style={{ display: "block", marginBottom: "8px", color: "#e6cfa8", fontSize: "12px" }}>
-            현재 페이지 온페이지 SEO 자동 검수 ({pageMeta?.routePath ?? location})
+            페이지별 검색 정보 점검 ({pageMeta?.routePath ?? location})
           </strong>
           <div style={{ display: "grid", gap: "6px" }}>
             {checks.map((item) => (
@@ -167,41 +171,47 @@ export function SeoInspector() {
             ))}
           </div>
           <div style={{ marginTop: "10px", paddingTop: "8px", borderTop: "1px solid rgba(255,255,255,0.1)", fontSize: "11px", color: "#cbd5e1" }}>
-            <div>· Robots 정책: <code>{audit?.robots}</code></div>
-            <div>· H2 섹션 수: {audit?.h2Count ?? 0}개</div>
-            <div>· JSON-LD 스키마: {audit?.schemaTypes.join(", ") || "없음"}</div>
+            <div>· 색인 설정 <code>{audit?.robots}</code></div>
+            <div>· H2 섹션 수 {audit?.h2Count ?? 0}개</div>
+            <div>· JSON-LD 스키마 {audit?.schemaTypes.join(", ") || "없음"}</div>
           </div>
         </div>
 
         {/* 검색엔진 제출용 피드 관리 */}
         <div style={{ background: "rgba(255,255,255,0.05)", padding: "12px 14px", borderRadius: "6px" }}>
           <strong style={{ display: "block", marginBottom: "8px", color: "#e6cfa8", fontSize: "12px" }}>
-            검색엔진(네이버·구글) 제출 파일 관리
+            {seoConfig.isLive ? "검색 서비스 제출 파일" : "검토용 시안 · 검색 제외 요청 중"}
           </strong>
+          {uncopied && <label role="status">주소를 복사할 수 없습니다. 아래 주소를 선택해 직접 복사하세요.
+            <input readOnly value={uncopied} onFocus={e=>e.currentTarget.select()} style={{display:"block",width:"100%",minHeight:44,fontSize:16,color:"#152037",background:"#fff"}} />
+          </label>}
+          {!seoConfig.isLive && <p>시안은 검색 제출 대상에서 제외됩니다. 링크를 아는 사람은 열람할 수 있습니다.</p>}
           {new URL(baseFeed).pathname !== "/" && <p>현재 경로는 하위 폴더입니다. 크롤러는 호스트 루트의 robots.txt를 읽습니다.</p>}
           <div style={{ display: "grid", gap: "6px" }}>
-            {[
+            {seoConfig.isLive && [
               { name: "sitemap.xml (사이트맵)", file: "sitemap.xml" },
               { name: "rss.xml (네이버 RSS 피드)", file: "rss.xml" },
               { name: "robots.txt (루트 배포용)", file: "robots.txt" },
             ].map((feed) => {
               const fullUrl = `${baseFeed}${feed.file}`;
               return (
-                <div key={feed.file} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px", fontSize: "12px" }}>
+                <div key={feed.file} style={{ display: "flex", flexWrap:"wrap", alignItems: "center", justifyContent: "space-between", gap: "8px", fontSize: "12px" }}>
                   <span>{feed.name}</span>
                   <div style={{ display: "inline-flex", gap: "6px" }}>
                     <button
                       type="button"
+                      aria-label={feed.name+" 주소 복사"}
                       onClick={() => void copyUrl(fullUrl, feed.file)}
-                      style={{ padding: "3px 8px", borderRadius: "4px", border: "1px solid rgba(255,255,255,0.25)", background: "transparent", color: "#fff", fontSize: "11px", display: "inline-flex", alignItems: "center", gap: "4px", cursor: "pointer" }}
+                      style={{ minHeight:44, minWidth:44, padding: "3px 8px", borderRadius: "4px", border: "1px solid rgba(255,255,255,0.25)", background: "transparent", color: "#fff", fontSize: "11px", display: "inline-flex", alignItems: "center", gap: "4px", cursor: "pointer" }}
                     >
                       <Copy size={11} /> {copiedLabel === feed.file ? "복사됨" : "주소복사"}
                     </button>
                     <a
+                      aria-label={feed.name+" 열기"}
                       href={`${import.meta.env.BASE_URL}${feed.file}`}
                       target="_blank"
                       rel="noreferrer"
-                      style={{ padding: "3px 8px", borderRadius: "4px", background: "#3d468a", color: "#fff", fontSize: "11px", display: "inline-flex", alignItems: "center", gap: "4px", textDecoration: "none" }}
+                      style={{ minHeight:44, minWidth:44, padding: "3px 8px", borderRadius: "4px", background: "#3d468a", color: "#fff", fontSize: "11px", display: "inline-flex", alignItems: "center", gap: "4px", textDecoration: "none" }}
                     >
                       열기 <ExternalLink size={11} />
                     </a>
@@ -218,11 +228,10 @@ export function SeoInspector() {
             웹마스터 소유권 인증 태그 현황
           </strong>
           <div style={{ color: "#cbd5e1", display: "grid", gap: "3px" }}>
-            <div>· 네이버 서치어드바이저: {seoConfig.verification.naver ? "등록됨" : "미등록 (도메인 확정 시 입력)"}</div>
-            <div>· Google Search Console: {seoConfig.verification.google ? "등록됨" : "미등록 (도메인 확정 시 입력)"}</div>
-            <div style={{ marginTop: "6px", fontSize: "11px", color: "#94a3b8" }}>
-              ※ 설정 수정 위치: <code>client/src/config/seo.ts</code>
-            </div>
+            <div>· 네이버 서치어드바이저 {seoConfig.isLive && seoConfig.verification.naver ? "메타 태그 있음" : "메타 태그 없음"}</div>
+            <div>· Google Search Console {seoConfig.isLive && seoConfig.verification.google ? "메타 태그 있음" : "메타 태그 없음"}</div>
+            <div>· Bing 웹마스터 도구 {seoConfig.isLive && seoConfig.verification.bing ? "메타 태그 있음" : "메타 태그 없음"}</div>
+            <p>소유권 확인과 실제 색인 여부는 각 검색 서비스에서 확인하세요.</p>
           </div>
         </div>
       </div>
