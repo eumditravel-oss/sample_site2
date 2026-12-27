@@ -370,12 +370,36 @@ try {
   await p.waitForFunction(
     () => document.querySelector('button[aria-label*="슬라이드 자동"]')?.getAttribute("aria-pressed") === "true"
   );
+  const heroControls = p.locator(".s2-home-hero__controls button:visible");
+  for (const [width, height] of [[280, 570], [320, 460], [360, 653], [381, 580], [390, 664], [480, 540], [720, 720]]) {
+    await p.setViewportSize({ width, height });
+    await waitFrames(p);
+    assert.ok(await heroControls.count() >= 3);
+    for (const button of await heroControls.all()) {
+      await checkBox(button, "slide control at " + width);
+      await visibleInViewport(button);
+    }
+  }
+  await p.setViewportSize(mobile);
+  console.log("PASS first-screen slideshow controls on short phones and folds");
   await next.click();
   await p.waitForFunction(
     () =>
       document.querySelector("main picture img.is-active")?.complete &&
       document.querySelectorAll("main picture img").length > 1
   );
+  // An already animated slide must also move when the device folds or rotates.
+  for (const [width, height] of [[884, 705], [360, 540], [761, 658], [320, 548]]) {
+    await p.setViewportSize({ width, height });
+    await waitFrames(p);
+    assert.ok(await p.evaluate(() => {
+      const header = document.querySelector("header").getBoundingClientRect();
+      const copy = document.querySelector(".s2-home-hero__copy").getBoundingClientRect();
+      const controls = document.querySelector(".s2-home-hero__controls").getBoundingClientRect();
+      return copy.top >= header.bottom && copy.bottom <= controls.top && controls.bottom <= innerHeight;
+    }), "Second slide layout after resize to " + width);
+  }
+  await p.setViewportSize(mobile);
   const play = p.locator('button[aria-label*="슬라이드 자동"]');
   await play.click();
   assert.equal(await play.getAttribute("aria-pressed"), "false");
